@@ -63,6 +63,6 @@ With History enabled, the screenshot is also saved locally.
 
 If Just Select saves you time, you can support my work through GitHub Sponsors.
 
-[![Buy me a coffee on GitHub Sponsors](docs/sponsor.svg)](https://github.com/sponsors/miyasic)
+<a href="https://github.com/sponsors/miyasic"><img src="docs/sponsor.svg" width="224" height="52" align="middle" alt="Support Just Select"></a>&ensp;<a href="https://github.com/sponsors/miyasic"><img src="docs/github-Black.png#gh-light-mode-only" width="48" height="48" align="middle" alt="GitHub Sponsors"><img src="docs/github-White.png#gh-dark-mode-only" width="48" height="48" align="middle" alt="GitHub Sponsors"></a>
 
 [User guide](docs/guide.md) · [Preferences](docs/guide.md#preferences) · [Data and permissions](docs/guide.md#data-and-permissions) · [Troubleshooting](docs/guide.md#troubleshooting) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
