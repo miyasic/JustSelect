@@ -61,6 +61,8 @@ With History enabled, the screenshot is also saved locally.
 
 ## Support
 
-If Just Select saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/miyasic).
+If Just Select saves you time, you can support my work through GitHub Sponsors.
+
+[![Buy me a coffee on GitHub Sponsors](docs/sponsor.svg)](https://github.com/sponsors/miyasic)
 
 [User guide](docs/guide.md) · [Preferences](docs/guide.md#preferences) · [Data and permissions](docs/guide.md#data-and-permissions) · [Troubleshooting](docs/guide.md#troubleshooting) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
