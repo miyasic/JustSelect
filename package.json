@@ -1,0 +1,511 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "just-select",
+  "version": "1.0.0",
+  "title": "Just Select",
+  "description": "Translate, proofread, rephrase and explain selected text with Claude Code or Codex. Review your vocabulary and corrections on this Mac.",
+  "icon": "icon.png",
+  "author": "miyasic",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity",
+    "Other"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "format": "prettier --write src tests package.json",
+    "publish": "npx @raycast/api@latest publish"
+  },
+  "dependencies": {
+    "@raycast/api": "^2.18.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
+  },
+  "commands": [
+    {
+      "name": "translate",
+      "icon": "icon.png",
+      "title": "Translate Selection",
+      "description": "Translate selected text or a Slack thread link into your language or your second language.",
+      "mode": "no-view"
+    },
+    {
+      "name": "proofread",
+      "icon": "icon.png",
+      "title": "Proofread Selection",
+      "description": "Correct writing and learn from explanations of grammar, naturalness and politeness.",
+      "mode": "no-view"
+    },
+    {
+      "name": "rephrase",
+      "icon": "icon.png",
+      "title": "Rephrase Selection",
+      "description": "Rewrite selected text in the same language with a different tone.",
+      "mode": "no-view"
+    },
+    {
+      "name": "explain",
+      "icon": "icon.png",
+      "title": "Explain Selection",
+      "description": "Understand the meaning, key expressions and cultural context of a selection.",
+      "mode": "no-view"
+    },
+    {
+      "name": "screenshot",
+      "icon": "icon.png",
+      "title": "Translate Screenshot",
+      "description": "Select a region of the screen and translate its text using macOS Vision.",
+      "mode": "no-view"
+    },
+    {
+      "name": "add-word",
+      "icon": "icon.png",
+      "title": "Add Selected Word to Vocabulary",
+      "description": "Look up a selected expression and save its meaning and an example.",
+      "mode": "no-view"
+    },
+    {
+      "name": "result",
+      "icon": "icon.png",
+      "title": "Translate Clipboard",
+      "description": "Translate copied text or a Slack message link and ask follow-up questions.",
+      "mode": "view"
+    },
+    {
+      "name": "history",
+      "icon": "icon.png",
+      "title": "Just Select History",
+      "description": "Search local results, reopen screenshots and continue conversations.",
+      "mode": "view"
+    },
+    {
+      "name": "vocab",
+      "icon": "icon.png",
+      "title": "Just Select Vocabulary",
+      "description": "Review saved words, definitions, examples and lookup counts.",
+      "mode": "view"
+    },
+    {
+      "name": "mistakes",
+      "icon": "icon.png",
+      "title": "Just Select Mistakes",
+      "description": "Find recurring writing mistakes by category and time period.",
+      "mode": "view"
+    },
+    {
+      "name": "features",
+      "icon": "icon.png",
+      "title": "Just Select Features",
+      "description": "Browse commands and learn how to use Just Select.",
+      "mode": "view"
+    },
+    {
+      "name": "setup",
+      "icon": "icon.png",
+      "title": "Just Select Setup",
+      "description": "Check local AI tools, sign-in, permissions, Slack and languages.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "aiTool",
+      "title": "AI Tool",
+      "description": "Automatic prefers Claude Code when installed, then Codex.",
+      "required": false,
+      "type": "dropdown",
+      "default": "auto",
+      "data": [
+        {
+          "title": "Automatic",
+          "value": "auto"
+        },
+        {
+          "title": "Claude Code",
+          "value": "claude"
+        },
+        {
+          "title": "Codex",
+          "value": "codex"
+        }
+      ]
+    },
+    {
+      "name": "myLanguage",
+      "title": "Your Language",
+      "description": "Use this language for explanations and translations of foreign text.",
+      "required": false,
+      "type": "dropdown",
+      "default": "auto",
+      "data": [
+        {
+          "title": "Automatic (macOS)",
+          "value": "auto"
+        },
+        {
+          "title": "English",
+          "value": "en"
+        },
+        {
+          "title": "日本語",
+          "value": "ja"
+        },
+        {
+          "title": "中文(简体)",
+          "value": "zh-Hans"
+        },
+        {
+          "title": "中文(繁體)",
+          "value": "zh-Hant"
+        },
+        {
+          "title": "한국어",
+          "value": "ko"
+        },
+        {
+          "title": "Español",
+          "value": "es"
+        },
+        {
+          "title": "Français",
+          "value": "fr"
+        },
+        {
+          "title": "Deutsch",
+          "value": "de"
+        },
+        {
+          "title": "Português",
+          "value": "pt"
+        },
+        {
+          "title": "Italiano",
+          "value": "it"
+        },
+        {
+          "title": "Русский",
+          "value": "ru"
+        },
+        {
+          "title": "Tiếng Việt",
+          "value": "vi"
+        },
+        {
+          "title": "Bahasa Indonesia",
+          "value": "id"
+        },
+        {
+          "title": "ไทย",
+          "value": "th"
+        }
+      ]
+    },
+    {
+      "name": "otherLanguage",
+      "title": "Translate Your Language Into",
+      "description": "Choose the usual target for text written in your language.",
+      "required": false,
+      "type": "dropdown",
+      "default": "en",
+      "data": [
+        {
+          "title": "English",
+          "value": "en"
+        },
+        {
+          "title": "日本語",
+          "value": "ja"
+        },
+        {
+          "title": "中文(简体)",
+          "value": "zh-Hans"
+        },
+        {
+          "title": "中文(繁體)",
+          "value": "zh-Hant"
+        },
+        {
+          "title": "한국어",
+          "value": "ko"
+        },
+        {
+          "title": "Español",
+          "value": "es"
+        },
+        {
+          "title": "Français",
+          "value": "fr"
+        },
+        {
+          "title": "Deutsch",
+          "value": "de"
+        },
+        {
+          "title": "Português",
+          "value": "pt"
+        },
+        {
+          "title": "Italiano",
+          "value": "it"
+        },
+        {
+          "title": "Русский",
+          "value": "ru"
+        },
+        {
+          "title": "Tiếng Việt",
+          "value": "vi"
+        },
+        {
+          "title": "Bahasa Indonesia",
+          "value": "id"
+        },
+        {
+          "title": "ไทย",
+          "value": "th"
+        }
+      ]
+    },
+    {
+      "name": "translateModel",
+      "title": "Translate Model",
+      "description": "Recommended follows the default for this command. Choose a specific tier to keep it fixed.",
+      "required": false,
+      "type": "dropdown",
+      "default": "auto",
+      "data": [
+        {
+          "value": "auto",
+          "title": "Fast (Recommended)"
+        },
+        {
+          "value": "best",
+          "title": "Best"
+        },
+        {
+          "value": "balanced",
+          "title": "Balanced"
+        },
+        {
+          "value": "fast",
+          "title": "Fast"
+        }
+      ]
+    },
+    {
+      "name": "proofreadModel",
+      "title": "Proofread Model",
+      "description": "Recommended follows the default for this command. Choose a specific tier to keep it fixed.",
+      "required": false,
+      "type": "dropdown",
+      "default": "auto",
+      "data": [
+        {
+          "value": "auto",
+          "title": "Balanced (Recommended)"
+        },
+        {
+          "value": "best",
+          "title": "Best"
+        },
+        {
+          "value": "balanced",
+          "title": "Balanced"
+        },
+        {
+          "value": "fast",
+          "title": "Fast"
+        }
+      ]
+    },
+    {
+      "name": "rephraseModel",
+      "title": "Rephrase Model",
+      "description": "Recommended follows the default for this command. Choose a specific tier to keep it fixed.",
+      "required": false,
+      "type": "dropdown",
+      "default": "auto",
+      "data": [
+        {
+          "value": "auto",
+          "title": "Balanced (Recommended)"
+        },
+        {
+          "value": "best",
+          "title": "Best"
+        },
+        {
+          "value": "balanced",
+          "title": "Balanced"
+        },
+        {
+          "value": "fast",
+          "title": "Fast"
+        }
+      ]
+    },
+    {
+      "name": "explainModel",
+      "title": "Explain Model",
+      "description": "Recommended follows the default for this command. Choose a specific tier to keep it fixed.",
+      "required": false,
+      "type": "dropdown",
+      "default": "auto",
+      "data": [
+        {
+          "value": "auto",
+          "title": "Balanced (Recommended)"
+        },
+        {
+          "value": "best",
+          "title": "Best"
+        },
+        {
+          "value": "balanced",
+          "title": "Balanced"
+        },
+        {
+          "value": "fast",
+          "title": "Fast"
+        }
+      ]
+    },
+    {
+      "name": "longTextBalanced",
+      "title": "Long Text",
+      "description": "Upgrade Fast to Balanced for Claude Code when the input exceeds 200 characters.",
+      "required": false,
+      "type": "checkbox",
+      "label": "Use the balanced model for long text",
+      "default": true
+    },
+    {
+      "name": "tone",
+      "title": "Tone",
+      "description": "Default tone for translating, proofreading and rephrasing.",
+      "required": false,
+      "type": "dropdown",
+      "default": "Natural",
+      "data": [
+        {
+          "title": "Natural",
+          "value": "Natural"
+        },
+        {
+          "title": "Polite",
+          "value": "Polite"
+        },
+        {
+          "title": "Casual",
+          "value": "Casual"
+        },
+        {
+          "title": "Business",
+          "value": "Business"
+        }
+      ]
+    },
+    {
+      "name": "translateInstructions",
+      "title": "Your Translate Instructions",
+      "description": "Add style or terminology preferences for Translate. The output format always takes priority.",
+      "required": false,
+      "type": "textfield"
+    },
+    {
+      "name": "proofreadInstructions",
+      "title": "Your Proofread Instructions",
+      "description": "Add style or terminology preferences for Proofread. The output format always takes priority.",
+      "required": false,
+      "type": "textfield"
+    },
+    {
+      "name": "rephraseInstructions",
+      "title": "Your Rephrase Instructions",
+      "description": "Add style or terminology preferences for Rephrase. The output format always takes priority.",
+      "required": false,
+      "type": "textfield"
+    },
+    {
+      "name": "explainInstructions",
+      "title": "Your Explain Instructions",
+      "description": "Add style or terminology preferences for Explain. The output format always takes priority.",
+      "required": false,
+      "type": "textfield"
+    },
+    {
+      "name": "useClipboardFallback",
+      "title": "When Nothing Is Selected",
+      "description": "Use copied text if the active app returns no selection.",
+      "required": false,
+      "type": "checkbox",
+      "label": "Use the clipboard instead",
+      "default": true
+    },
+    {
+      "name": "saveHistory",
+      "title": "History",
+      "description": "Keep up to 200 results on this Mac, including their screenshots.",
+      "required": false,
+      "type": "checkbox",
+      "label": "Save results and follow-up questions",
+      "default": true
+    },
+    {
+      "name": "vocabSuggestions",
+      "title": "Vocabulary",
+      "description": "Show up to three useful words or expressions alongside the result.",
+      "required": false,
+      "type": "checkbox",
+      "label": "Suggest words to learn",
+      "default": true
+    },
+    {
+      "name": "vocabAutoAdd",
+      "title": "Automatic Vocabulary",
+      "description": "Save words and short phrases from Translate and Explain.",
+      "required": false,
+      "type": "checkbox",
+      "label": "Save single-word lookups automatically",
+      "default": true
+    },
+    {
+      "name": "saveMistakes",
+      "title": "Mistakes",
+      "description": "Keep corrections for foreign-language writing on this Mac.",
+      "required": false,
+      "type": "checkbox",
+      "label": "Remember writing mistakes",
+      "default": true
+    },
+    {
+      "name": "claudePath",
+      "title": "Path to claude",
+      "description": "Optional executable path, for example ~/.local/bin/claude. Leave blank for automatic detection.",
+      "required": false,
+      "type": "textfield"
+    },
+    {
+      "name": "codexPath",
+      "title": "Path to codex",
+      "description": "Optional executable path, for example ~/.local/bin/codex. Leave blank for automatic detection.",
+      "required": false,
+      "type": "textfield"
+    }
+  ]
+}
