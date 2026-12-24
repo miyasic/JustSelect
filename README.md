@@ -1,10 +1,12 @@
 # Just Select
 
-Select text in a Mac app and translate, proofread, rephrase or explain it in Raycast.
+Select text in a Mac app and press a hotkey to translate, proofread, rephrase or explain it in Raycast.
 Just Select is a [Raycast](https://www.raycast.com/) extension that uses your signed-in Claude Code or Codex CLI.
 No separate API key or Raycast AI subscription is required.
 
-![Illustrated preview of a Japanese-to-English translation with alternative phrasings in Raycast](docs/result.svg)
+https://github.com/user-attachments/assets/251aed54-e0ac-42f8-92d7-ae763c4dd6d6
+
+*The demo uses custom hotkeys for translation (Hyper + T), proofreading (Hyper + R) and screenshots (Hyper + S). Assign your own in Raycast Settings → Extensions → Just Select.*
 
 ## What you can do
 
@@ -48,8 +50,6 @@ to check sign-in, permissions and languages. The sign-in check makes a short req
 | **⌘⇧P** | Hear the foreign-language text aloud |
 | **⌘⇧1** | Save the first suggested expression to your vocabulary |
 | **⌘K** | Browse all actions |
-
-For faster access, assign hotkeys under **Raycast Settings → Extensions → Just Select**.
 
 ## Privacy
 
