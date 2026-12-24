@@ -59,4 +59,8 @@ History, vocabulary and corrections are stored on your Mac.
 Screenshot translation uses Apple Vision on your Mac and sends the recognized text to the CLI.
 With History enabled, the screenshot is also saved locally.
 
+## Support
+
+If Just Select saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/miyasic).
+
 [User guide](docs/guide.md) · [Preferences](docs/guide.md#preferences) · [Data and permissions](docs/guide.md#data-and-permissions) · [Troubleshooting](docs/guide.md#troubleshooting) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
