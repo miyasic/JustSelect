@@ -1,5 +1,7 @@
 # Just Select
 
+[Website](https://just-select.miyasic.com/) · [日本語](https://just-select.miyasic.com/ja/)
+
 Select text in a Mac app and press a hotkey to translate, proofread, rephrase or explain it in Raycast.
 Just Select is a [Raycast](https://www.raycast.com/) extension that uses your signed-in Claude Code, Codex or Antigravity CLI.
 No separate API key or Raycast AI subscription is required.
@@ -63,8 +65,8 @@ With History enabled, the screenshot is also saved locally.
 
 ## Support
 
-If Just Select saves you time, give it a star on GitHub or support my work through GitHub Sponsors.
+If Just Select saves you time, click ⭐ **Star** at the top right of this repository or support my work through GitHub Sponsors.
 
-<a href="https://github.com/miyasic/just-select"><img src="docs/star.svg" width="196" height="52" align="middle" alt="Star on GitHub"></a> &ensp;<a href="https://github.com/sponsors/miyasic"><img src="docs/sponsor.svg" width="224" height="52" align="middle" alt="Support Just Select"></a>
+<a href="https://github.com/sponsors/miyasic"><img src="docs/sponsor.svg" width="224" height="52" align="middle" alt="Support Just Select"></a>
 
 [User guide](docs/guide.md) · [Preferences](docs/guide.md#preferences) · [Data and permissions](docs/guide.md#data-and-permissions) · [Troubleshooting](docs/guide.md#troubleshooting) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
