@@ -19,7 +19,7 @@ import { classifyError, errorMarkdown, privacy, slackHelp, toolNames } from "./e
 import { getLanguages, LANGUAGES } from "./languages";
 import { probeSelection } from "./mac/selection";
 import { getSettings } from "./preferences";
-import type { Tool } from "./types";
+import { toolsByPriority, type Tool } from "./types";
 
 const checks = {
   tool: "AI Tool",
@@ -49,6 +49,7 @@ const icons = {
   waiting: Icon.CircleProgress,
 };
 const installUrls = {
+  agy: "https://antigravity.google/docs/install/?tab=cli",
   claude: "https://code.claude.com/docs/en/setup",
   codex: "https://developers.openai.com/codex/cli/",
 };
@@ -57,10 +58,10 @@ const checking: Check = { status: "waiting", result: "Checking…", steps: "" };
 
 async function tools(signal: AbortSignal) {
   const pref = getSettings().aiTool;
-  const [claude, codex] = await Promise.all([findTool("claude", signal), findTool("codex", signal)]);
-  const chosen = pref === "auto" ? (claude ?? codex) : pref === "claude" ? claude : codex;
+  const bins = await Promise.all(toolsByPriority.map((tool) => findTool(tool, signal)));
+  const chosen = bins.find((bin) => bin && (pref === "auto" || bin.tool === pref));
   const info = await Promise.all(
-    [claude, codex].map(async (bin) => {
+    bins.map(async (bin) => {
       if (!bin) return;
       return (
         "**" +
@@ -72,9 +73,7 @@ async function tools(signal: AbortSignal) {
       );
     }),
   );
-  const missing: Tool[] = [];
-  if (!claude) missing.push("claude");
-  if (!codex) missing.push("codex");
+  const missing = toolsByPriority.filter((_, i) => !bins[i]);
   const status = chosen
     ? "Using " + toolNames[chosen.tool] + (pref === "auto" ? " (Automatic)" : "")
     : pref === "auto"
@@ -99,13 +98,16 @@ async function signIn(bin: Executable, signal: AbortSignal): Promise<Check> {
   const elapsed = () => ((Date.now() - start) / 1000).toFixed(1) + " s";
   const name = toolNames[bin.tool];
   try {
-    await runAI({
-      system: "Reply with exactly OK. Do not use tools.",
-      prompt: "Say OK.",
-      tier: "fast",
-      signal,
-      onText: () => undefined,
-    });
+    await runAI(
+      {
+        system: "Reply with exactly OK. Do not use tools.",
+        prompt: "Say OK.",
+        tier: "fast",
+        signal,
+        onText: () => undefined,
+      },
+      bin,
+    );
     return {
       status: "ready",
       result: name + " responded in " + elapsed(),
@@ -135,6 +137,14 @@ async function slack(bin: Executable | undefined, signal: AbortSignal): Promise<
     signal.throwIfAborted();
     return false;
   });
+  if (connected && bin.tool === "agy") {
+    return {
+      slackTool: bin.tool,
+      status: "guide",
+      result: "Antigravity · Slack configured",
+      steps: "Test thread access by copying a Slack message link and running Translate Clipboard.",
+    };
+  }
   return {
     slackTool: bin.tool,
     status: connected ? "ready" : "optional",
@@ -269,6 +279,8 @@ function Fix({ id, check }: { id: Id; check: Check }) {
   if (check.permission) {
     return <Action.Open title="Open System Settings" icon={Icon.Gear} target={privacy[check.permission]} />;
   }
+  if (id === "slack" && check.slackTool === "agy")
+    return <Action.CopyToClipboard title="Copy MCP List Command" content="agy mcp list" />;
   if (id === "slack" && check.slackTool === "codex") {
     return (
       <Action.OpenInBrowser

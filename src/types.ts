@@ -11,7 +11,8 @@ export const TONES = {
 export type Mode = keyof typeof MODES;
 export type Tone = keyof typeof TONES;
 export type Tier = "best" | "balanced" | "fast";
-export type Tool = "claude" | "codex";
+export const toolsByPriority = ["claude", "codex", "agy"] as const;
+export type Tool = (typeof toolsByPriority)[number];
 export type Language = keyof typeof LANGUAGES;
 export interface Pair {
   mine: Language;
@@ -31,6 +32,7 @@ export type Settings = {
   saveMistakes: boolean;
   claudePath?: string;
   codexPath?: string;
+  agyPath?: string;
 } & Record<`${Mode}Model`, Tier | "auto"> &
   Partial<Record<`${Mode}Instructions`, string>>;
 

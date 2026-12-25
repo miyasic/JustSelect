@@ -28,8 +28,10 @@ export const privacy = {
   screen: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
 };
 
-export const toolNames = { claude: "Claude Code", codex: "Codex" };
+export const toolNames = { claude: "Claude Code", codex: "Codex", agy: "Antigravity" };
 export function slackHelp(tool?: Tool) {
+  if (tool === "agy")
+    return "Configure a Slack MCP server named slack in Antigravity with slack_read_thread. Check agy mcp list and your access to the thread.";
   if (tool === "codex")
     return "Connect Slack in Codex or configure the Slack MCP server named slack and run ‘codex mcp login slack’. Check that you can open the message in Slack.";
   if (!tool) return "Connect Slack in the selected AI tool, then run Just Select Setup.";
@@ -54,7 +56,7 @@ function describe(error: AppError) {
   const messages: Record<ErrorKind, [string, string]> = {
     missing: [
       "AI tool not found",
-      "Install Claude Code or Codex and sign in. If installed, check the selected tool and path in Settings.",
+      "Install Claude Code, Codex or Antigravity CLI and sign in. If installed, check the selected tool and path in Settings.",
     ],
     login: [
       "Sign in to continue",

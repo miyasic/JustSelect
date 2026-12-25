@@ -1,7 +1,7 @@
 # Just Select
 
 Select text in a Mac app and press a hotkey to translate, proofread, rephrase or explain it in Raycast.
-Just Select is a [Raycast](https://www.raycast.com/) extension that uses your signed-in Claude Code or Codex CLI.
+Just Select is a [Raycast](https://www.raycast.com/) extension that uses your signed-in Claude Code, Codex or Antigravity CLI.
 No separate API key or Raycast AI subscription is required.
 
 https://github.com/user-attachments/assets/251aed54-e0ac-42f8-92d7-ae763c4dd6d6
@@ -22,8 +22,8 @@ You can also translate a screenshot or the clipboard, listen to pronunciations, 
 ## Install locally
 
 You'll need macOS, Raycast, Git, Node.js 22.22.2 or later, and npm.
-Install [Claude Code](https://code.claude.com/docs/en/setup) or [Codex](https://developers.openai.com/codex/cli/),
-then run `claude` or `codex` in Terminal to sign in.
+Install [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://developers.openai.com/codex/cli/) or [Antigravity CLI](https://antigravity.google/docs/install/?tab=cli),
+then run `claude`, `codex` or `agy login` in Terminal to sign in.
 
 ```sh
 git clone https://github.com/miyasic/JustSelect.git
@@ -55,7 +55,7 @@ to check sign-in, permissions and languages. The sign-in check makes a short req
 
 Your CLI sends the text you process to its AI provider. If Raycast can't read a selection, Just Select
 uses the clipboard by default. Turn off **When Nothing Is Selected** to disable this fallback.
-History, vocabulary and corrections are stored on your Mac.
+History, vocabulary and corrections are stored on your Mac. Antigravity may also save its own conversations.
 Screenshot translation uses Apple Vision on your Mac and sends the recognized text to the CLI.
 With History enabled, the screenshot is also saved locally.
 

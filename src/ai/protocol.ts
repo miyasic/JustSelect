@@ -1,4 +1,5 @@
 import type { Tier, Tool } from "../types";
+import { AgyStream, type AgyEvent } from "./antigravity";
 import { MODELS } from "./models";
 
 const slackPrefix = "mcp__claude_ai_Slack__slack_";
@@ -112,6 +113,7 @@ interface EventLine {
 }
 
 export class OutputStream {
+  private agy?: AgyStream;
   private pending = "";
   private text = "";
   private done = false;
@@ -123,21 +125,28 @@ export class OutputStream {
     private tool: Tool,
     private onText: (text: string) => void,
     private slack = false,
-  ) {}
+  ) {
+    if (tool === "agy") this.agy = new AgyStream(onText, slack);
+  }
 
   write(chunk: string) {
     const lines = (this.pending + chunk).split("\n");
     this.pending = lines.pop() ?? "";
     for (const line of lines) {
       if (!line.trim()) continue;
-      let data: EventLine;
+      let data: EventLine | AgyEvent;
       try {
         data = JSON.parse(line);
       } catch {
         // Some versions also write CLI warnings to stdout.
         continue;
       }
-      if (!data?.type) continue;
+      if (!data || typeof data !== "object") continue;
+      if (this.agy) {
+        if (typeof data.event === "string") this.agy.write(data as AgyEvent);
+        continue;
+      }
+      if (!("type" in data)) continue;
       if (this.tool === "claude") this.claude(data);
       else this.codex(data);
     }
@@ -145,6 +154,7 @@ export class OutputStream {
 
   finish(code: number | null, stderr: string) {
     if (this.pending) this.write("\n");
+    if (this.agy) return this.agy.finish(code, stderr);
     if (this.error) throw new Error(this.error);
     if (code !== 0 || !this.done || !this.text.trim()) {
       throw new Error(stderr.trim() || "The AI tool stopped before returning an answer.");

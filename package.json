@@ -3,7 +3,7 @@
   "name": "just-select",
   "version": "1.0.0",
   "title": "Just Select",
-  "description": "Translate, proofread, rephrase and explain selected text with Claude Code or Codex. Review your vocabulary and corrections on this Mac.",
+  "description": "Translate, proofread, rephrase and explain selected text with Claude Code, Codex or Antigravity CLI. Review your vocabulary and corrections on this Mac.",
   "icon": "icon.png",
   "author": "miyasic",
   "platforms": [
@@ -126,7 +126,7 @@
     {
       "name": "aiTool",
       "title": "AI Tool",
-      "description": "Automatic prefers Claude Code when installed, then Codex.",
+      "description": "Automatic prefers Claude Code, then Codex, then Antigravity CLI.",
       "required": false,
       "type": "dropdown",
       "default": "auto",
@@ -142,6 +142,10 @@
         {
           "title": "Codex",
           "value": "codex"
+        },
+        {
+          "title": "Antigravity (Gemini)",
+          "value": "agy"
         }
       ]
     },
@@ -504,6 +508,13 @@
       "name": "codexPath",
       "title": "Path to codex",
       "description": "Optional executable path, for example ~/.local/bin/codex. Leave blank for automatic detection.",
+      "required": false,
+      "type": "textfield"
+    },
+    {
+      "name": "agyPath",
+      "title": "Path to agy",
+      "description": "Optional executable path, for example ~/.local/bin/agy. Leave blank for automatic detection.",
       "required": false,
       "type": "textfield"
     }

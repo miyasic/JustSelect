@@ -4,8 +4,8 @@
 
 ## Getting started
 
-1. Install [Claude Code](https://code.claude.com/docs/en/setup) or [Codex](https://developers.openai.com/codex/cli/).
-   Start `claude` or `codex` in Terminal and sign in with your account.
+1. Install [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://developers.openai.com/codex/cli/) or [Antigravity CLI](https://antigravity.google/docs/install/?tab=cli).
+   Run `claude`, `codex` or `agy login` in Terminal and sign in with your account.
 2. Install [Raycast for macOS](https://www.raycast.com/), Node.js 22.22.2 or later and npm.
    Run these commands in Terminal to load the extension locally.
 
@@ -81,11 +81,14 @@ a mistake type. **⌃⇧X** clears that collection after confirmation, including
      to configure a server named `slack` and run `codex mcp login slack`.
    - **Claude Code** — Connect Slack in [Claude connector settings](https://claude.ai/settings/connectors).
      Check that `claude mcp list` shows Slack as Connected.
+   - **Antigravity** — Configure a Slack MCP server named `slack` with the `slack_read_thread` tool.
+     Check `agy mcp list`. Setup can detect the configuration but cannot confirm thread access.
+     A Slack connection in Codex or Claude Code is separate.
 2. In Slack, choose **Copy link** on the parent or a reply. Leave the message unselected.
 3. Run **Translate Selection** with clipboard fallback enabled, or **Translate Clipboard**.
    Paste the link by itself. Surrounding text makes it an ordinary translation.
 
-The same tool reads and translates the thread. Automatic picks Claude Code first if installed, then Codex.
+The same tool reads and translates the thread. Automatic picks Claude Code first if installed, then Codex, then Antigravity.
 A failed read never switches providers. You must have access to the linked thread.
 The translation starts in your language and keeps messages in chronological order. Use **⌘L** to change languages,
 **Open in Slack** to return to the thread or **⌘M** to work on the retrieved text in another mode.
@@ -96,7 +99,7 @@ All preferences are in **Raycast Settings → Extensions → Just Select**.
 
 | Setting | Default | Behavior |
 | --- | --- | --- |
-| AI Tool | Automatic | Prefer Claude Code, then Codex. Choose either explicitly to pin the provider. |
+| AI Tool | Automatic | Prefer Claude Code, then Codex, then Antigravity. Choose one explicitly to pin the provider. |
 | Your Language | Automatic | Use the first supported macOS language, falling back to English. |
 | Translate Your Language Into | English | When both match, use English or Japanese if your language is English. |
 | Translate Model | Fast (Recommended) | Used for translations and Add Selected Word. |
@@ -116,6 +119,7 @@ All preferences are in **Raycast Settings → Extensions → Just Select**.
 | Mistakes | On | Record tagged corrections from foreign-language proofreading. |
 | Path to claude | Empty | Optional absolute executable path. A leading `~` expands to your home folder. |
 | Path to codex | Empty | Same behavior for Codex. |
+| Path to agy | Empty | Same behavior for Antigravity CLI. |
 
 Each instructions field takes a single line. Try “Use lowercase and a friendly engineering Slack style.”
 The output format takes priority over formatting requests. Active instructions appear under **Your Instructions**.
@@ -127,11 +131,11 @@ An ambiguous word or code snippet defaults to your second language.
 
 ### CLI behavior
 
-| Tier | Claude Code | Codex |
-| --- | --- | --- |
-| Best | `opus` | `gpt-6.3-astra` |
-| Balanced | `sonnet` | `gpt-6.2-sol` |
-| Fast | `haiku` | `gpt-6.2-sol` with low reasoning effort |
+| Tier | Claude Code | Codex | Antigravity CLI |
+| --- | --- | --- | --- |
+| Best | `opus` | `gpt-6.3-astra` | Gemini (high) |
+| Balanced | `sonnet` | `gpt-6.2-sol` | Gemini (medium) |
+| Fast | `haiku` | `gpt-6.2-sol` with low reasoning effort | Gemini (low) |
 
 See the [Codex model list](https://developers.openai.com/codex/models/) for availability. If Codex explicitly rejects
 a model, the extension retries once with the CLI default. The Codex tiers share a model for Fast and Balanced,
@@ -139,7 +143,14 @@ so automatic long-text promotion applies only to Claude Code. Follow-ups reuse t
 
 Claude Code uses print mode with streaming JSON and no session persistence. Regular requests disable tools, hooks
 and MCP configuration. Slack retrieval separately allows the read-thread tool and denies write actions.
-Both tools start in the macOS temporary directory and receive text on stdin.
+Antigravity picks a Gemini model from `agy models` in the Raycast environment, preferring Neon, then Helium, then Hydrogen at the requested effort. The list is cached for one hour and refreshed if the CLI rejects a model.
+
+Antigravity CLI (tested with 1.6.1) uses [headless mode](https://antigravity.google/docs/cli/headless/)
+with streaming JSON, slash commands disabled and strict tool permissions for text requests. Slack retrieval
+uses a separate request with an allow rule for the Slack reader. To check account access, run
+`agy login --status` and `agy models`. Choose **Antigravity (Gemini)** under **AI Tool** to use it explicitly.
+
+All three tools start in the macOS temporary directory and receive text on stdin.
 
 The bundled Codex CLI 0.179.0 help lists `exec` with `-` for stdin, `--json`, `--ephemeral`, `--ignore-user-config`,
 `--no-subagents`, `--skip-git-repo-check` and `--sandbox read-only`.
@@ -157,7 +168,8 @@ The result view shows “Thinking…” until a message arrives. Some versions m
   20,000 source characters. Follow-ups also send the initial result and the latest ten question-and-answer pairs.
   Slack reads use the selected CLI’s configured connections. Codex uses an ephemeral app-server thread
   and calls only `slack_read_thread` before translating the result with tools disabled.
-  Just Select operates no server. Use only text you are allowed to share with those providers.
+  Antigravity can retain its own local conversations even when Just Select History is off.
+  Review these separately with `agy conversations list`. Just Select operates no server. Use only text you are allowed to share with those providers.
 - **Accessibility** and **Automation → System Events** allow Raycast to read selections. Where necessary the extension
   waits for modifier keys to be released, sends ⌘C and restores the previous pasteboard. If a selection cannot be read,
   clipboard fallback can send the last copied text. Disable that setting for sensitive workflows.
@@ -188,7 +200,7 @@ Review the diagnostic before sharing it.
 | No text found | Allow screen recording for Raycast and capture a clear region with text. |
 | Unexpected translation direction | Open Setup → Languages and set Your Language explicitly if macOS differs. |
 
-If you use nvm, Volta or mise, run `command -v claude` or `command -v codex` in Terminal and enter the absolute path
+If you use nvm, Volta or mise, run `command -v claude`, `command -v codex` or `command -v agy` in Terminal and enter the absolute path
 if discovery fails. Discovery checks common install locations and then your login shell, caching the result.
 If Codex is missing from the shell, Just Select also looks inside Codex.app and ChatGPT.app in
 `/Applications` and `~/Applications`. A manually configured path always takes priority.

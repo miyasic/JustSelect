@@ -143,7 +143,7 @@ function guide(feature: Feature) {
   if (feature.slack) {
     lines.push(
       "#### Translate a Slack thread",
-      "Connect Slack in your selected AI tool (Codex or Claude Code). Check the Slack reader in Just Select Setup.",
+      "Connect Slack in your selected AI tool (Codex, Claude Code or Antigravity). Check the Slack reader in Just Select Setup.",
       "In Slack, copy a message link. Without selecting text, run Translate Selection with clipboard fallback " +
         "enabled, or run Translate Clipboard directly.",
     );

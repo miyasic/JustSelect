@@ -1,8 +1,9 @@
+import { agyArguments, agyInput, agyModel } from "./antigravity";
 import { spawn } from "node:child_process";
 import { getSettings } from "../preferences";
 import type { Mode, Tier, Tool } from "../types";
 import { codexSlack, type SlackLink } from "./codex-slack";
-import { processOptions, selectedTool, type Executable } from "./discovery";
+import { agyModels, processOptions, selectedTool, type Executable } from "./discovery";
 import { AppError, classifyError, reportMessage } from "./failures";
 import { effectiveTier, MODELS, resolveTier } from "./models";
 import { claudeArguments, codexArguments, OutputStream } from "./protocol";
@@ -84,21 +85,38 @@ function stream(bin: Executable, args: string[], options: RunOptions, slack: boo
       // When the CLI rejects its arguments it exits before reading stdin. Let stderr explain why.
       if (error.code !== "EPIPE") stop(error);
     });
-    child.stdin.end(prompt);
+    child.stdin.end(bin.tool === "agy" ? agyInput(options.system, prompt, slack) : prompt);
   });
 }
 
 async function invoke(bin: Executable, options: RunOptions, deadline: number, slack = false): Promise<string> {
   const { system, tier, signal, onModel } = options;
   const { tool } = bin;
-  const run = (useDefault: boolean) => {
-    signal.throwIfAborted();
-    onModel?.(tool, tier, useDefault ? "CLI default" : MODELS[tier][tool]);
-    const args = tool === "claude" ? claudeArguments(system, tier, slack) : codexArguments(system, tier, useDefault);
-    return stream(bin, args, options, slack, deadline);
-  };
-
   try {
+    if (tool === "agy") {
+      const runGemini = (model: string) => {
+        onModel?.(tool, tier, model);
+        return stream(bin, agyArguments(model, slack), options, slack, deadline);
+      };
+      const model = agyModel(await agyModels(bin, signal), tier);
+      try {
+        return await runGemini(model);
+      } catch (error) {
+        signal.throwIfAborted();
+        if (
+          !(error instanceof Error) ||
+          !/invalid model selection|not recognized as a known model/i.test(error.message)
+        )
+          throw error;
+        return await runGemini(agyModel(await agyModels(bin, signal, true), tier, model));
+      }
+    }
+    const run = (useDefault: boolean) => {
+      signal.throwIfAborted();
+      onModel?.(tool, tier, useDefault ? "CLI default" : MODELS[tier][tool]);
+      const args = tool === "claude" ? claudeArguments(system, tier, slack) : codexArguments(system, tier, useDefault);
+      return stream(bin, args, options, slack, deadline);
+    };
     try {
       return await run(false);
     } catch (error) {

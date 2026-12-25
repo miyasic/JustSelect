@@ -1,10 +1,10 @@
-import { LocalStorage } from "@raycast/api";
+import { Cache, LocalStorage } from "@raycast/api";
 import { execFile } from "node:child_process";
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { getSettings } from "../preferences";
-import type { Tool } from "../types";
+import { toolsByPriority, type Tool } from "../types";
 import { codexSlack } from "./codex-slack";
 import { AppError } from "./failures";
 import { executable, resolveFallback } from "./paths";
@@ -32,6 +32,11 @@ function environment(bin?: Executable): NodeJS.ProcessEnv {
   for (const name of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY"]) {
     delete env[name];
   }
+  if (bin?.tool === "agy") {
+    delete env.GEMINI_API_KEY;
+    delete env.GOOGLE_API_KEY;
+    delete env.GOOGLE_GEMINI_BASE_URL;
+  }
   return env;
 }
 
@@ -46,8 +51,9 @@ export function processOptions(bin: Executable) {
 
 async function loginShell(tool: Tool, signal?: AbortSignal): Promise<{ path?: string; loginPath?: string }> {
   try {
-    // Only the two known command names can reach the shell. Never interpolate a preference or the input text.
-    const name = tool === "claude" ? "claude" : "codex";
+    // Only the known command names can reach the shell. Never interpolate a preference or the input text.
+    const name = toolsByPriority.find((name) => name === tool);
+    if (!name) return {};
     const command = "printf '\\n__just_select__\\n'; command -v " + name + "; /usr/bin/printenv PATH";
     const { stdout } = await execute(shell || "/bin/zsh", ["-lc", command], {
       cwd: tmpdir(),
@@ -66,7 +72,7 @@ async function loginShell(tool: Tool, signal?: AbortSignal): Promise<{ path?: st
 
 export async function findTool(tool: Tool, signal?: AbortSignal): Promise<Executable | undefined> {
   signal?.throwIfAborted();
-  const custom = getSettings()[tool === "claude" ? "claudePath" : "codexPath"]?.trim();
+  const custom = getSettings()[`${tool}Path`]?.trim();
   const paths = custom
     ? [custom.replace(/^~(?=\/|$)/, homedir)]
     : [join(homedir, ".local/bin", tool), join("/opt/homebrew/bin", tool), join("/usr/local/bin", tool)];
@@ -113,7 +119,7 @@ export async function findTool(tool: Tool, signal?: AbortSignal): Promise<Execut
 
 export async function selectedTool(signal: AbortSignal): Promise<Executable> {
   const configured = getSettings().aiTool;
-  const tools: Tool[] = configured === "auto" ? ["claude", "codex"] : [configured];
+  const tools = configured === "auto" ? toolsByPriority : [configured];
   for (const tool of tools) {
     const bin = await findTool(tool, signal);
     if (bin) return bin;
@@ -143,7 +149,21 @@ export async function slackConnected(bin: Executable, signal: AbortSignal) {
     timeout: 30000,
     signal,
   });
+  if (bin.tool === "agy")
+    return stdout.split("\n").some((line) => /\bslack\b/i.test(line) && !/disabled|disconnected|failed/i.test(line));
   return (stdout + "\n" + stderr)
     .split("\n")
     .some((line) => /\bslack\b/i.test(line) && /\bconnected\b/i.test(line) && !/\bnot connected\b/i.test(line));
+}
+
+export async function agyModels(bin: Executable, signal: AbortSignal, refresh = false) {
+  const cache = new Cache({ namespace: "agy-models" });
+  const key = bin.path;
+  const cached = cache.get(key);
+  if (!refresh && cached && Date.now() - Number(cached.split("\n", 1)[0]) < 3600000) {
+    return cached.slice(cached.indexOf("\n") + 1);
+  }
+  const { stdout } = await execute(bin.path, ["models"], { ...processOptions(bin), signal, timeout: 15000 });
+  if (/^gemini-/m.test(stdout)) cache.set(key, Date.now() + "\n" + stdout);
+  return stdout;
 }
