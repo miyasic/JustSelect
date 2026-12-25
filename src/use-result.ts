@@ -8,6 +8,7 @@ import { AppError } from "./errors";
 import { detectLanguage, getLanguages, translationTarget } from "./languages";
 import { parseSlackLink } from "./mac/slack";
 import { stopReading } from "./mac/speech";
+import { revealFrames } from "./reveal";
 import { getSettings } from "./preferences";
 import { buildRequest } from "./prompts";
 import { addWord, history, recordMistakes, saveEntry, wordStatus } from "./storage";
@@ -27,6 +28,7 @@ type Model = Pick<HistoryEntry, "tool" | "tier" | "model">;
 interface Result {
   source?: Source;
   raw: string;
+  visible?: string;
   target?: Language;
   instructions?: string;
   model?: Model;
@@ -111,6 +113,22 @@ export function useResult(input?: ResultContext) {
       if (!signal.aborted) setResult((current) => ({ ...current, ...patch }));
     };
     setResult({ raw: "", source: cached.current });
+    let frameTimer: ReturnType<typeof setTimeout> | undefined;
+    let visible = "";
+    let latest = "";
+    function reveal(raw: string) {
+      if (raw === latest || signal.aborted) return;
+      latest = raw;
+      clearTimeout(frameTimer);
+      const frames = revealFrames(raw, visible);
+      function advance() {
+        if (signal.aborted) return;
+        visible = frames.shift() ?? raw;
+        update({ visible });
+        if (frames.length) frameTimer = setTimeout(advance, visible.includes("\n===") ? 85 : 33);
+      }
+      advance();
+    }
     let timer = setTimeout(() => update({ waiting: true }), 20000);
     const { mode, tone } = options;
 
@@ -155,7 +173,12 @@ export function useResult(input?: ResultContext) {
         },
         onText: (partial) => {
           clearTimeout(timer);
-          update({ raw: partial, waiting: false });
+          if (mode === "translate" && !thread) {
+            reveal(partial);
+            update({ waiting: false });
+          } else {
+            update({ raw: partial, waiting: false });
+          }
         },
       });
       clearTimeout(timer);
@@ -175,6 +198,7 @@ export function useResult(input?: ResultContext) {
         screenshot,
         slackUrl,
       };
+      if (mode === "translate" && !thread) reveal(raw);
       update({ raw, waiting: false });
       const autoAdd =
         settings.vocabAutoAdd &&
@@ -199,10 +223,12 @@ export function useResult(input?: ResultContext) {
 
     void generate().catch((error) => {
       clearTimeout(timer);
+      clearTimeout(frameTimer);
       update({ error: error instanceof Error ? error : new Error(String(error)) });
     });
     return () => {
       clearTimeout(timer);
+      clearTimeout(frameTimer);
       controller.abort();
       stopReading();
     };

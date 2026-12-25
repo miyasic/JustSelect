@@ -35,6 +35,7 @@ function Result({ input }: { input?: ResultContext }) {
   const thread = mode === "translate" && !!source?.slackUrl;
   const text = source?.text ?? "";
   const answer = parseAnswer(thread ? "" : raw);
+  const displayed = result.visible === undefined ? answer : parseAnswer(result.visible);
   const body = thread ? raw : answer.body;
   const hasTone = mode !== "explain" && !thread;
   const alternatives = mode === "translate" || mode === "rephrase";
@@ -52,7 +53,11 @@ function Result({ input }: { input?: ResultContext }) {
     reading && "Reading the Slack thread…",
     waiting && "Still waiting… Press ⌘R to try again.",
     !reading &&
-      (thread ? (raw ? threadMarkdown(raw) : "Translating the thread…") : answerMarkdown(mode, text, answer, status)),
+      (thread
+        ? raw
+          ? threadMarkdown(raw)
+          : "Translating the thread…"
+        : answerMarkdown(mode, text, displayed, status)),
   ]
     .filter(Boolean)
     .join("\n\n");
