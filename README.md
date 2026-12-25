@@ -63,8 +63,8 @@ With History enabled, the screenshot is also saved locally.
 
 ## Support
 
-If Just Select saves you time, you can support my work through GitHub Sponsors.
+If Just Select saves you time, give it a star on GitHub or support my work through GitHub Sponsors.
 
-<a href="https://github.com/sponsors/miyasic"><img src="docs/sponsor.svg" width="224" height="52" align="middle" alt="Support Just Select"></a>&ensp;<a href="https://github.com/sponsors/miyasic"><img src="docs/github.png" width="48" height="48" align="middle" alt="GitHub Sponsors"></a>
+<a href="https://github.com/miyasic/just-select"><img src="docs/star.svg" width="196" height="52" align="middle" alt="Star on GitHub"></a> &ensp;<a href="https://github.com/sponsors/miyasic"><img src="docs/sponsor.svg" width="224" height="52" align="middle" alt="Support Just Select"></a>
 
 [User guide](docs/guide.md) · [Preferences](docs/guide.md#preferences) · [Data and permissions](docs/guide.md#data-and-permissions) · [Troubleshooting](docs/guide.md#troubleshooting) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

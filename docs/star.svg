@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="52" viewBox="0 0 196 52">
+  <rect width="196" height="52" rx="12" fill="#FFEDB5"/>
+  <path d="M29 10 34 20.5 45.5 22 37 30 39 41 29 35.5 19 41 21 30 12.5 22 24 20.5Z"
+        fill="#FFC535" stroke="#814609" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M20 24 26.5 23 29 17.5" fill="none" stroke="#FFF7D6" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="56" y="32" font-family="Arial" font-weight="700" font-size="16" fill="#533006">Star on GitHub</text>
+</svg>
