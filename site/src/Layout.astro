@@ -7,6 +7,7 @@ const home = ja ? "/ja/" : "/";
 const enUrl = new URL(guide ? "/guide/" : "/", Astro.site);
 const jaUrl = new URL(guide ? "/ja/guide/" : "/ja/", Astro.site);
 const canonical = ja ? jaUrl : enUrl;
+const demoUrl = new URL("/demo.mp4", Astro.site);
 const title = guide
   ? (ja ? "ユーザーガイド | Just Select" : "User guide | Just Select")
   : (ja ? "Just Select — 選んだ文章をすぐに翻訳" : "Just Select — Translate, proofread, rephrase and explain in Raycast");
@@ -38,6 +39,15 @@ const description = guide
     <meta property="og:image:alt" content="Just Select" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    {!guide && (
+      <>
+        <meta property="og:video" content={demoUrl} />
+        <meta property="og:video:secure_url" content={demoUrl} />
+        <meta property="og:video:type" content="video/mp4" />
+        <meta property="og:video:width" content="1920" />
+        <meta property="og:video:height" content="1080" />
+      </>
+    )}
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
