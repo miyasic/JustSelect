@@ -83,7 +83,10 @@ export function isSingleWord(text: string): boolean {
 export function escapeMarkdown(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
-    .replace(/[\\`*_{}[\]()<>#+.!|~=-]/g, "\\$&")
+    .replace(/[\\`*_{}<>#+.!|~=-]/g, "\\$&")
+    // Raycast treats backslash-delimited brackets as math and auto-links bare URLs.
+    .replace(/[()[\]]/g, (char) => `&#${char.charCodeAt(0)};`)
+    .replace(/\b(https?|ftp):\/\//gi, "$1\u200b://")
     .replace(/\n/g, "  \n");
 }
 

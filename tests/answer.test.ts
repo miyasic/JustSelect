@@ -119,7 +119,7 @@ test("single-word thresholds for whitespace and unsegmented scripts", () => {
 });
 
 test("escaped markdown preserves line breaks and cannot turn user text into image syntax", () => {
-  assert.equal(escapeMarkdown("# *hello*\n![a](url)"), "\\# \\*hello\\*  \n\\!\\[a\\]\\(url\\)");
+  assert.equal(escapeMarkdown("# *hello*\n![a](url)"), "\\# \\*hello\\*  \n\\!&#91;a&#93;&#40;url&#41;");
   assert.equal(escapeMarkdown("~~before~~ → **after**"), "\\~\\~before\\~\\~ → \\*\\*after\\*\\*");
   assert.equal(escapeMarkdown("<b>|_"), "\\<b\\>\\|\\_");
 });
@@ -182,4 +182,31 @@ test("follow-ups keep only the last ten pairs, plus source and initial result", 
   assert.equal(prompt.match(/<turn>/g)?.length, 10);
   assert.match(prompt, /answer-11/);
   assert.match(prompt, /<final_question>Why\?<\/final_question>/);
+});
+
+test("Raycast shows parentheses and square brackets literally across result sections", () => {
+  const original = "Please check the settings (see the guide) before you start.";
+  const tagged = "(with tags like [Grammar/Articles])";
+  const japanese = "(私のコメントを見てください)";
+  const answer = parseAnswer(original + "\n===\n- " + tagged + " | (Automatic)\n> " + japanese);
+  const rendered = answerMarkdown("translate", original, answer);
+  assert.equal(rendered.split("&#40;see the guide&#41;").length, 3);
+  assert.ok(rendered.includes("&#40;with tags like &#91;Grammar/Articles&#93;&#41;"));
+  assert.ok(rendered.includes("&#40;Automatic&#41;"));
+  assert.ok(answerMarkdown("proofread", original, answer).includes("> &#40;私のコメントを見てください&#41;"));
+  assert.equal(escapeMarkdown("2.1.308 (Claude Code)"), "2\\.1\\.308 &#40;Claude Code&#41;");
+  assert.doesNotMatch(escapeMarkdown(String.raw`\(x\) \[y\]`), /\\[()[\]]/);
+  assert.equal(answer.body, original);
+  assert.equal(answer.items[0].label, tagged);
+  assert.equal(answer.translation, japanese);
+});
+
+test("Markdown links and images stay literal even with Raycast URL auto-linking", () => {
+  for (const input of ["[text](https://example.com)", "![alt](https://example.com)"]) {
+    const answer = parseAnswer(input);
+    const display = answerMarkdown("translate", "", answer);
+    assert.doesNotMatch(display, /\[|\]|https:\/\//);
+    assert.ok(display.includes("https\u200b://example\\.com"));
+    assert.equal(answer.body, input);
+  }
 });
