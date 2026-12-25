@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { useEffect, useRef, useState } from "react";
 import { readSlackThread, runAI, tierFor } from "./ai";
 import { selectedTool, type Executable } from "./ai/discovery";
-import { isSingleWord, parseAnswer, parseFix } from "./answer";
+import { isSingleWord, normalizeTranslation, parseAnswer, parseFix } from "./answer";
 import type { WordStatus } from "./answer-view";
 import { AppError } from "./errors";
-import { detectLanguage, getLanguages, translationTarget } from "./languages";
+import { translateWithRetry } from "./translation";
+import { detectLanguage, getLanguages, LANGUAGES, translationTarget } from "./languages";
 import { parseSlackLink } from "./mac/slack";
 import { stopReading } from "./mac/speech";
 import { revealFrames } from "./reveal";
@@ -165,28 +166,47 @@ export function useResult(input?: ResultContext) {
         vocabSuggestions: settings.vocabSuggestions,
       });
       let selected: Model | undefined;
-      const raw = await runAI(
-        {
-          ...request,
-          signal,
-          tier: tierFor(mode),
-          sourceLength: Array.from(text).length,
-          onModel: (tool, tier, model) => {
-            selected = { tool, tier, model };
-            update({ model: selected });
+      const bin = source.slackBin ?? (await selectedTool(signal));
+      const tier = tierFor(mode);
+      const run = (retry: boolean) => {
+        if (retry) {
+          clearTimeout(frameTimer);
+          clearTimeout(timer);
+          visible = latest = "";
+          update({ visible: "", waiting: false });
+          timer = setTimeout(() => update({ waiting: true }), 20000);
+        }
+        return runAI(
+          {
+            ...request,
+            signal,
+            system: retry
+              ? request.system +
+                "\nWrite the translation in " +
+                LANGUAGES[target].english +
+                " only. Do not include self-corrections."
+              : request.system,
+            tier,
+            sourceLength: Array.from(text).length,
+            onModel: (tool, tier, model) => {
+              selected = { tool, tier, model };
+              update({ model: selected });
+            },
+            onText: (partial) => {
+              clearTimeout(timer);
+              if (mode === "translate" && !thread) {
+                reveal(normalizeTranslation(partial, text));
+                update({ waiting: false });
+              } else {
+                update({ raw: partial, waiting: false });
+              }
+            },
           },
-          onText: (partial) => {
-            clearTimeout(timer);
-            if (mode === "translate" && !thread) {
-              reveal(partial);
-              update({ waiting: false });
-            } else {
-              update({ raw: partial, waiting: false });
-            }
-          },
-        },
-        source.slackBin,
-      );
+          bin,
+        );
+      };
+      const raw =
+        mode === "translate" && !thread ? await translateWithRetry(text, target, signal, run) : await run(false);
       clearTimeout(timer);
       signal.throwIfAborted();
       if (!selected) throw new Error("Could not identify the AI model.");

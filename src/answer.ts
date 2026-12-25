@@ -81,13 +81,15 @@ export function isSingleWord(text: string): boolean {
 }
 
 export function escapeMarkdown(text: string): string {
-  return text
-    .replace(/\r\n?/g, "\n")
-    .replace(/[\\`*_{}<>#+.!|~=-]/g, "\\$&")
-    // Raycast treats backslash-delimited brackets as math and auto-links bare URLs.
-    .replace(/[()[\]]/g, (char) => `&#${char.charCodeAt(0)};`)
-    .replace(/\b(https?|ftp):\/\//gi, "$1\u200b://")
-    .replace(/\n/g, "  \n");
+  return (
+    text
+      .replace(/\r\n?/g, "\n")
+      .replace(/[\\`*_{}<>#+.!|~=-]/g, "\\$&")
+      // Raycast treats backslash-delimited brackets as math and auto-links bare URLs.
+      .replace(/[()[\]]/g, (char) => `&#${char.charCodeAt(0)};`)
+      .replace(/\b(https?|ftp):\/\//gi, "$1\u200b://")
+      .replace(/\n/g, "  \n")
+  );
 }
 
 export function quote(text: string): string {
@@ -103,4 +105,25 @@ export function foreignSide(entry: {
 }): string | undefined {
   if (entry.language !== entry.mine) return entry.text;
   if (entry.mode === "translate") return entry.body;
+}
+
+// Short translations sometimes end with alternative rows just before the separator.
+// Only move a complete trailing block. Keep source lists and incomplete streams intact.
+export function normalizeTranslation(raw: string, source: string): string {
+  if (!raw.includes("===") || Array.from(source).length > 200 || /^\s*- .* \| /m.test(source)) return raw;
+  const lines = raw.replace(/\r\n?/g, "\n").split("\n");
+  const separator = lines.findIndex((line) => line.trim() === "===");
+  if (separator < 1) return raw;
+  let start = separator;
+  let count = 0;
+  while (start > 0) {
+    const line = lines[start - 1].trim();
+    if (/^- [^|]+ \| \S/.test(line)) count++;
+    else if (line) break;
+    start--;
+  }
+  if (!start || !count || count > 2) return raw;
+  lines.splice(separator, 1);
+  lines.splice(start, 0, "===");
+  return lines.join("\n");
 }
