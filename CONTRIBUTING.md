@@ -2,7 +2,16 @@
 
 For bug reports, include the command, macOS and Raycast versions, CLI version and a minimal example using invented text.
 Remove private messages, clipboard contents, account details and local paths from screenshots and diagnostics.
-For pull requests, describe the change and the checks you ran. Add a regression test in `tests/` when possible.
+
+## Pull requests
+
+Please open an issue before starting a large change so we can agree on the approach.
+Keep each pull request focused, explain why the change is useful and list the checks you ran.
+Add a regression test in `tests/` for bug fixes when possible.
+
+AI-assisted contributions are welcome. Review every change and test it yourself before submitting.
+Run the checks below and make sure they pass. Mention any manual checks you couldn't run.
+The maintainer decides which changes to merge. Some proposals may fall outside the project's scope.
 
 ## Development
 

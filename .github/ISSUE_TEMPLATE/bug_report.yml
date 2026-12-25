@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a problem you can reproduce in Just Select.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use invented text. Remove private messages, Slack links,
+        clipboard contents, local paths, account details and tokens from screenshots and logs.
+  - type: input
+    id: command
+    attributes:
+      label: Raycast command
+      placeholder: Translate Selection
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: macOS and Raycast versions
+      description: Include the Just Select commit or version if you know it.
+    validations:
+      required: true
+  - type: input
+    id: cli
+    attributes:
+      label: AI tool and CLI version
+      description: Run `claude --version`, `codex --version` or `agy --version`. Enter "Unknown" if unavailable.
+      placeholder: Claude Code 2.1.308
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the source app, a short example and how often this happens.
+      placeholder: |
+        1. In Notes, select “Please check the settings (see the guide).”
+        2. Run Translate Selection from English to Japanese.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Include any relevant error message after removing sensitive details.
+    validations:
+      required: true

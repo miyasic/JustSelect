@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a change or discuss an idea before opening a large pull request.
+body:
+  - type: markdown
+    attributes:
+      value: This request is public. Use fictional examples and remove sensitive details from screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your workflow and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should Just Select help?
+      description: Describe the change you would like and give a sample input and result if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What workarounds have you tried?
