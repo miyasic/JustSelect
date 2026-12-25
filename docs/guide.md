@@ -26,14 +26,18 @@
 
 ## Commands and suggested hotkeys
 
+These shortcuts are optional. To use the examples below, open **Raycast Settings → Keyboard → [Hyper Key](https://manual.raycast.com/hyper-key)** and select **Caps Lock (⇪)**.
+Then go to **Extensions → Just Select**, click **Add Hotkey** next to **Translate Selection** and press **Caps Lock + T**.
+Raycast shows this as **✦ T**. Repeat for the commands you use most.
+
 | Command | Hotkey | How to use it |
 | --- | --- | --- |
-| Translate Selection | ⌃⌥T | Select text or copy a Slack message link. Press ⌘L to choose a new target. |
-| Proofread Selection | ⌃⌥P | Compare your draft with a corrected version and review each change. |
-| Rephrase Selection | ⌃⌥R | Rewrite in the same language. Change tone with ⌘T. |
-| Explain Selection | ⌃⌥E | Get a short explanation, key expressions and context in your language. |
-| Translate Screenshot | ⌃⌥S | Drag to select text on screen. Press Esc to cancel. |
-| Add Selected Word to Vocabulary | ⌃⌥W | Select one line of up to 60 characters to save a meaning and example. |
+| Translate Selection | Hyper + T | Select text or copy a Slack message link. Press ⌘L to choose a new target. |
+| Proofread Selection | Hyper + R | Compare your draft with a corrected version and review each change. |
+| Rephrase Selection | Hyper + P | Rewrite in the same language. Change tone with ⌘T. |
+| Explain Selection | Hyper + E | Get a short explanation, key expressions and context in your language. |
+| Translate Screenshot | Hyper + S | Drag to select text on screen. Press Esc to cancel. |
+| Add Selected Word to Vocabulary | Hyper + W | Select one line of up to 60 characters to save a meaning and example. |
 | Translate Clipboard | — | Translate copied text directly. This command also displays all selection results. |
 | Just Select History | — | Search sources and results. Resume a conversation with ⌘J or open a screenshot with ⌘O. |
 | Just Select Vocabulary | — | Sort by recency, lookup count or A–Z. Copy, explain or hear an entry. |
@@ -41,7 +45,6 @@
 | Just Select Features | — | Browse examples and run commands with Return. Open settings with ⌘⇧,. |
 | Just Select Setup | — | Check installed tools, sign-in, permissions, Slack and the resolved language pair. |
 
-Hotkeys are suggestions. Raycast lets you assign them and keeps the assignments private.
 Keep **Translate Clipboard** enabled so the selection commands can display their results.
 
 ### Results and follow-ups

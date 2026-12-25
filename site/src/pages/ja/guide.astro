@@ -1,0 +1,161 @@
+---
+import Layout from "../../Layout.astro";
+const sections = [
+  ["start", "はじめに"],
+  ["commands", "全コマンド一覧"],
+  ["results", "結果画面の操作"],
+  ["privacy", "データと権限"],
+];
+const commands = [
+  ["Translate Selection", "Hyper + T", "選択した文章を翻訳します。⌘L で翻訳先を変更できます。"],
+  ["Proofread Selection", "Hyper + R", "文章を校正し、修正箇所とその理由を表示します。"],
+  ["Rephrase Selection", "Hyper + P", "原文と同じ言語で言い換えます。⌘T で文体を変更できます。"],
+  ["Explain Selection", "Hyper + E", "文脈に沿って、文章の意味や重要な表現を解説します。"],
+  ["Translate Screenshot", "Hyper + S", "画面上でドラッグして囲んだ範囲の文字を翻訳します。Esc で中止できます。"],
+  [
+    "Add Selected Word to Vocabulary",
+    "Hyper + W",
+    "選択した単語やフレーズを意味・例文と一緒に単語帳に保存します。選択できるのは1行60文字までです。",
+  ],
+  [
+    "Translate Clipboard",
+    "—",
+    "コピーしたテキストを翻訳します。Slack連携済みなら、メッセージのリンクだけをコピーしてスレッドを翻訳できます。",
+  ],
+  ["Just Select History", "—", "原文や結果を検索します。⌘J で追加質問、⌘O で保存したスクリーンショットを開けます。"],
+  [
+    "Just Select Vocabulary",
+    "—",
+    "登録した言葉を新着順・検索回数順・アルファベット順で表示し、発音や例文を確認できます。",
+  ],
+  [
+    "Just Select Mistakes",
+    "—",
+    "外国語の校正で指摘されたミスを種類別に振り返ります。過去30日・90日・全期間から選べます。",
+  ],
+  ["Just Select Features", "—", "使用例を見ながら、Return でコマンドを実行できます。"],
+  ["Just Select Setup", "—", "AIツールのログイン状態、Macの権限、Slack連携、言語設定を確認します。"],
+];
+---
+
+<Layout ja guide>
+  <main class="wrap guide">
+    <aside>
+      {sections.map(([id, label]) => (
+        <a href={"#" + id}>{label}</a>
+      ))}
+    </aside>
+    <article>
+      <h1>ユーザーガイド</h1>
+      <h2 id="start">はじめに</h2>
+      <p>
+        <a href="/ja/#install">インストール</a>後、Raycast で <strong>Just Select Setup</strong>{" "}
+        を開き、言語と権限を確認します。ログイン確認にはAIサービスの利用枠を消費する短いリクエストを送ります。
+      </p>
+      <p>
+        まずはメモアプリで文章を選択し、Raycast から <strong>Translate Selection</strong> を実行してみてください。
+      </p>
+      <h2 id="commands">全コマンド一覧</h2>
+      <p>
+        表のショートカットは設定例です。Raycast では <strong>Caps Lock（⇪）</strong> を
+        <a href="https://manual.raycast.com/hyper-key">Hyper Key</a> に割り当てられます。
+      </p>
+      <ol>
+        <li><strong>Raycast Settings → Keyboard → Hyper Key</strong> で <strong>Caps Lock</strong> を選びます。</li>
+        <li><strong>Extensions → Just Select</strong> で <strong>Translate Selection</strong> の「Add Hotkey」をクリックします。</li>
+        <li><strong>Caps Lock</strong> を押しながら <strong>T</strong> を押します。Raycast では <strong>✦ T</strong> と表示されます。</li>
+      </ol>
+      <p>
+        これで、文章を選んで <strong>Caps Lock + T</strong> を押すと翻訳できます。ほかのコマンドも同じ手順で設定できます。
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>コマンド名</th>
+            <th>設定例</th>
+            <th>使い方</th>
+          </tr>
+        </thead>
+        <tbody>
+          {commands.map(([name, key, description]) => (
+            <tr>
+              <td lang="en">{name}</td>
+              <td>{key}</td>
+              <td>{description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        <strong>Translate Clipboard</strong>{" "}
+        は選択テキストの処理結果を表示するためにも使うので、有効にしておいてください。
+      </p>
+      <h2 id="results">結果画面の操作</h2>
+      <ul>
+        <li>
+          Return で元のアプリに貼り付け、⌘Return でコピーします。選択範囲が残っている場合は貼り付けで置き換えます。
+        </li>
+        <li>⌘1〜5 で別の候補をコピーします。⌘J で結果について追加の質問ができます。</li>
+        <li>⌘⇧P で外国語の文章を読み上げ、⌘⌥P でゆっくり再生します。</li>
+        <li>⌘K で利用できる操作の一覧を開きます。</li>
+      </ul>
+      <h2 id="privacy">データと権限</h2>
+      <p>
+        テキストと指示は、MacのCLIから選んだAIサービスに送信されます。追加質問には最初の結果と直近10往復の会話も含まれます。Slackの取得と翻訳には同じAIツールを使います。
+      </p>
+      <p>
+        Raycast
+        が選択範囲を読み取るには、アクセシビリティやオートメーションの許可が必要な場合があります。初期設定では選択を読み取れないとクリップボードの内容を送信します。避けたい場合は{" "}
+        <strong>When Nothing Is Selected</strong> をオフにしてください。
+      </p>
+      <p>
+        スクショ翻訳には画面収録の許可が必要です。Apple Vision
+        がMac上で文字を読み取り、認識したテキストを翻訳に使います。履歴が有効な場合は画像もMacに保存します。
+      </p>
+      <p>
+        履歴、単語帳、校正記録はMacに保存されます。保存をオフにしても既存の記録は残るため、必要に応じて各画面から削除してください。Antigravity
+        の会話履歴は別途管理されます。
+      </p>
+      <p>
+        詳しい設定は英語版の <a href="/guide/#preferences">設定一覧</a>、<a href="/guide/#slack-threads">Slack連携</a>、
+        <a href="/guide/#troubleshooting">トラブルシューティング</a> をご覧ください。
+      </p>
+    </article>
+  </main>
+</Layout>
+<style>
+  table {
+    margin-bottom: 20px;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    white-space: nowrap;
+  }
+  @media (max-width: 680px) {
+    thead {
+      display: none;
+    }
+    tbody,
+    tr {
+      display: block;
+    }
+    tr {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    td {
+      display: inline;
+      border: 0;
+      padding: 0;
+    }
+    td:first-child {
+      color: white;
+      font-weight: 600;
+      margin-right: 12px;
+    }
+    td:last-child {
+      display: block;
+      margin-top: 6px;
+    }
+  }
+</style>

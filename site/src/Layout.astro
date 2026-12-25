@@ -1,0 +1,80 @@
+---
+import "@fontsource-variable/inter/index.css";
+import "./style.css";
+import { Globe, ArrowUpRight, Heart } from "@lucide/astro";
+const { ja = false, guide = false } = Astro.props;
+const home = ja ? "/ja/" : "/";
+const enUrl = new URL(guide ? "/guide/" : "/", Astro.site);
+const jaUrl = new URL(guide ? "/ja/guide/" : "/ja/", Astro.site);
+const canonical = ja ? jaUrl : enUrl;
+const title = guide
+  ? (ja ? "ユーザーガイド | Just Select" : "User guide | Just Select")
+  : (ja ? "Just Select — 選んだ文章をすぐに翻訳" : "Just Select — Translate, proofread, rephrase and explain in Raycast");
+const description = guide
+  ? (ja ? "Just Select のインストール、ショートカットの設定、全コマンドの使い方とデータの扱いを紹介します。"
+        : "Set up Just Select, assign Raycast hotkeys, explore all commands and learn how your data is handled.")
+  : (ja ? "Macで選択した文章をショートカットひとつで翻訳・校正・言い換え・解説。いつものAIで使える無料のRaycast拡張機能です。"
+        : "Select text in a Mac app and press a shortcut to translate, proofread, rephrase or explain it in Raycast.");
+---
+
+<!doctype html>
+<html lang={ja ? "ja" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/icon.png" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="ja" href={jaUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Just Select" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/social.jpg", Astro.site)} />
+    <meta property="og:image:alt" content="Just Select" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="logo" href={home}>
+          <img src="/icon.png" width="34" alt="" />
+          Just Select
+        </a>
+        <div class="links">
+          <a href={home + "#features"}>{ja ? "機能" : "Features"}</a>
+          <a href={home + "guide/"}>{ja ? "ガイド" : "User guide"}</a>
+          <a href={home + "#faq"}>FAQ</a>
+        </div>
+        <div class="right">
+          <a class="lang" href={(ja ? "/" : "/ja/") + (guide ? "guide/" : "")} aria-label={ja ? "English" : "日本語"}>
+            <Globe size={17} />
+            {ja ? "EN" : "日本語"}
+          </a>
+          <a class="git" aria-label="GitHub" href="https://github.com/miyasic/just-select">
+            <img src="/github.png" width="19" alt="" />
+            <span>GitHub</span>
+            <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </nav>
+    </header>
+    <slot />
+    <footer class="wrap">
+      <a class="logo" href={home}>
+        <img src="/icon.png" width="26" alt="" />
+        Just Select
+      </a>
+      <a href="https://github.com/sponsors/miyasic">
+        <Heart size={16} color="#ffa0ca" /> GitHub Sponsors
+      </a>
+      <a href="https://github.com/miyasic/just-select/blob/main/LICENSE">MIT License</a>
+    </footer>
+  </body>
+</html>

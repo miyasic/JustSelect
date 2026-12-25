@@ -1,0 +1,439 @@
+---
+import Layout from "./Layout.astro";
+import { Image } from "astro:assets";
+import sky from "./sky.png";
+import {
+  Play,
+  Layers,
+  Languages,
+  ListChecks,
+  PenLine,
+  Lightbulb,
+  ScanText,
+  MessagesSquare,
+  BookOpen,
+  History,
+  Volume2,
+  MessageCircleQuestion,
+  ArrowRight,
+  Copy,
+  X,
+  Maximize2,
+  Plus,
+  ArrowDown,
+  MousePointer2,
+} from "@lucide/astro";
+const { ja = false } = Astro.props;
+const t = (en: string, jp: string) => (ja ? jp : en);
+const modes = [
+  {
+    name: "Translate",
+    label: t("Translate", "翻訳"),
+    icon: Languages,
+    key: "T",
+    from: "English",
+    to: "Japanese",
+    input: "Could you take a look at this before Friday?",
+    output: "金曜日までにこれを確認してもらえますか？",
+    tip: t(
+      "Compare alternative translations and see how the tone changes.",
+      "訳文と別の言い方を比べて、ニュアンスの違いを確認できます。",
+    ),
+  },
+  {
+    name: "Proofread",
+    label: t("Proofread", "校正"),
+    icon: ListChecks,
+    key: "R",
+    from: "Original",
+    to: "Corrected",
+    input: "We shipped new feature yesterday.",
+    output: "We shipped a new feature yesterday.",
+    tip: t("Review each correction and learn why it matters.", "修正前後の表現を見比べながら、修正の理由を学べます。"),
+  },
+  {
+    name: "Rephrase",
+    label: t("Rephrase", "言い換え"),
+    icon: PenLine,
+    key: "P",
+    from: "Original",
+    to: "Polite",
+    input: "I want you to review this before Friday.",
+    output: "Could you review this before Friday?",
+    tip: t(
+      "Change the tone of a draft while keeping the same language.",
+      "言語はそのままに、相手に合わせて文体を調整できます。",
+    ),
+  },
+  {
+    name: "Explain",
+    label: t("Explain", "解説"),
+    icon: Lightbulb,
+    key: "E",
+    from: "English",
+    to: "Explanation",
+    input: "Let’s call it a day.",
+    output: "「今日はここまでにしよう」という意味です。",
+    tip: t(
+      "See what an expression means in context and ask follow-up questions.",
+      "文脈に沿った表現の意味を確認し、追加で質問できます。",
+    ),
+  },
+];
+const extra = [
+  [
+    ScanText,
+    t("Screenshot translation", "スクショ翻訳"),
+    t(
+      "Drag over a slide or an image. Apple Vision reads the text on your Mac before translation.",
+      "画像やスライドをドラッグで囲むと、Mac上でApple Visionが文字を読み取ります。",
+    ),
+  ],
+  [
+    MessagesSquare,
+    t("Slack threads", "Slackスレッド"),
+    t(
+      "Copy a message link to translate the conversation in order. Connect Slack in your chosen AI tool first.",
+      "AIツールにSlackを接続。メッセージのリンクをコピーすると、会話を時系列で翻訳できます。",
+    ),
+  ],
+  [
+    MessageCircleQuestion,
+    t("Follow-up questions", "追加質問"),
+    t(
+      "Press ⌘J to ask why a phrase works or how it would sound in a different context.",
+      "⌘J で表現の理由や、別の場面での使い方を質問できます。",
+    ),
+  ],
+  [
+    Volume2,
+    t("Read aloud", "読み上げ"),
+    t(
+      "Listen with ⌘⇧P. Slow it down with ⌘⌥P to practice pronunciation.",
+      "⌘⇧P で発音を再生。⌘⌥P ならゆっくり聞けます。",
+    ),
+  ],
+  [
+    BookOpen,
+    t("Vocabulary", "単語帳"),
+    t(
+      "Save a phrase with its example sentence and revisit the words you look up most.",
+      "フレーズを例文と一緒に保存。よく調べる言葉から復習できます。",
+    ),
+  ],
+  [
+    History,
+    t("Mistake review", "ミスの振り返り"),
+    t(
+      "Review recurring corrections from the last 30 days, 90 days or all time.",
+      "校正で繰り返し指摘されたミスを30日、90日、全期間で振り返れます。",
+    ),
+  ],
+] as const;
+const faq = [
+  [
+    t("Do I need Raycast AI or an API key?", "Raycast AIやAPIキーは必要ですか？"),
+    t(
+      "No. Just Select uses the CLI you’re signed in to. Your provider’s plan and usage limits still apply.",
+      "不要です。ログイン済みのCLIを利用します。各サービスの契約や利用制限が適用されます。",
+    ),
+  ],
+  [
+    t("How do I set a shortcut?", "ショートカットの設定方法は？"),
+    t(
+      "To use the shortcuts shown here, set Caps Lock as your Hyper Key in Raycast Settings → Keyboard. Then assign hotkeys under Extensions → Just Select.",
+      "画面例や動画と同じ設定にするには、Raycast Settings → Keyboard → Hyper Key で Caps Lock を選び、Extensions → Just Select で各コマンドにキーを割り当てます。",
+    ),
+  ],
+  [
+    t("Where does my text go?", "テキストはどこに送られますか？"),
+    t(
+      "Your CLI sends the text to your selected AI provider. History, vocabulary and corrections are stored on your Mac. Antigravity may keep its own conversation history.",
+      "選んだAIサービスにCLI経由で送信します。履歴や単語、校正記録はMacに保存されます。Antigravityにも会話履歴が残る場合があります。",
+    ),
+  ],
+  [
+    t("What if I haven’t selected anything?", "何も選択していない場合は？"),
+    t(
+      "By default, the extension uses your clipboard. Disable “When Nothing Is Selected” in extension settings to prevent sending copied text by accident.",
+      "初期設定ではクリップボードを使います。意図しない送信を防ぐには設定で「When Nothing Is Selected」をオフにしてください。",
+    ),
+  ],
+];
+const install = "git clone https://github.com/miyasic/just-select.git\ncd just-select\nnpm ci\nnpm run dev";
+---
+
+<Layout ja={ja}>
+  <main>
+    <section class="hero">
+      <Image class="sky" src={sky} alt="" format="webp" quality={91} loading="eager" fetchpriority="high" />
+      <div class="intro">
+        <div class="eyebrow">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="#ff656b" aria-hidden="true">
+            <path d="M6 7v11h11l-4-4h-3v-3zm0 12 5 5 2-2-3-3zm-1-5-5-5 2-2 3 3zm2-9 2-2 3 3-2 2zm6-5 11 11-2 2L11 2zm1 6 4 4v4l-4-4zm-2 6 4 4h3l3 3-2 2-3-3z" />
+          </svg>
+          {t("A Raycast extension for macOS", "macOS向けRaycast拡張機能")}
+        </div>
+        <!-- prettier-ignore -->
+        <h1>Just <span>select<MousePointer2 class="pointer" fill="white" stroke="#161936" stroke-width={1.4} /></span>.</h1>
+        <p>
+          {t(
+            "Select text in any Mac app. Press a shortcut to translate,",
+            "Macでテキストを選んで、ショートカットを押すだけ。",
+          )}
+          <br />
+          {t("proofread, rephrase, or explain it with AI.", "AIが翻訳・校正・言い換え・解説をお手伝いします。")}
+        </p>
+      </div>
+      <div class="deck">
+        <div class="movie">
+          <button class="swap show-video" hidden>
+            <Play size={16} fill="currentColor" />
+            {t("Watch the demo", "使い方を見る")} <span>0:27</span>
+          </button>
+          <video
+            id="demo"
+            controls
+            muted
+            playsinline
+            preload="metadata"
+            width="1920"
+            height="1080"
+            src="/demo.mp4"
+            aria-label={t("Translate, proofread and translate a screenshot", "選択した文章の翻訳・校正とスクリーンショット翻訳")}
+          ></video>
+        </div>
+        <div class="demo" id="preview">
+          <button class="swap show-examples">
+            <Layers size={17} />
+            {t("Key features", "主要な機能")}
+          </button>
+          <div class="modes" inert>
+            {modes.map(({ label, icon: Icon }, i) => (
+              <button aria-pressed={i === 0} data-mode={i}>
+                <Icon size={19} />
+                {label}
+              </button>
+            ))}
+          </div>
+          {modes.map((m, i) => (
+            <div class="sample" aria-hidden={String(i !== 0)}>
+              <div class="example">
+                <div class="meta">
+                  {m.from}
+                  <ArrowRight size={15} />
+                  {m.to}
+                </div>
+                <div class="phrase">
+                  <mark>{m.input}</mark>
+                </div>
+                <div class="divider">
+                  <ArrowDown size={17} />
+                </div>
+                <div class="answer">{m.output}</div>
+              </div>
+              <div class="bar">
+                <button data-preview={"/" + m.name.toLowerCase() + ".png"} data-title={m.label} data-tip={m.tip}>
+                  <Maximize2 size={15} />
+                  {t("View in Raycast", "実際の画面を見る")}
+                </button>
+                <div>
+                  {t("Example shortcut", "設定例")} <kbd>Hyper</kbd>
+                  <kbd>{m.key}</kbd>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section class="wrap block" id="features">
+      <h2>{t("More useful features", "その他の便利な機能")}</h2>
+      <div class="extras">
+        {extra.map(([Icon, title, desc]) => (
+          <div>
+            <Icon size={25} />
+            <h3>{title}</h3>
+            <p>{desc}</p>
+          </div>
+        ))}
+      </div>
+      <a class="more" href={t("/guide/#commands-and-suggested-hotkeys", "/ja/guide/#commands")}>
+        {t("Explore all commands", "全コマンドを見る")} <ArrowRight size={17} />
+      </a>
+    </section>
+    <section id="install" class="wrap block">
+      <h2>{t("Translate instantly with your AI", "いつものAIですぐに翻訳")}</h2>
+      <p>
+        {t(
+          "Just Select is a free extension that works with your existing AI plan. You don’t need a separate API key or a Raycast AI subscription. Your provider’s rates and usage limits apply.",
+          "Just Select は、契約中のAIをそのまま使える無料の拡張機能です。追加のAPIキーやRaycast AIの契約は不要です。AIの利用料金や上限は、ご契約のプランに従います。",
+        )}
+      </p>
+      <div class="privacy">
+        <h3>{t("Your text goes directly to your AI provider", "テキストはMacからAIサービスへ直接送信")}</h3>
+        <p>
+          {t(
+            "Your CLI sends text to the provider you choose. Just Select runs no intermediary server and stores its history on your Mac. Check your provider’s settings for how it retains and uses your data.",
+            "Just Select 独自のサーバーは経由せず、拡張機能の履歴はMac内に保存します。送信したデータの保存や学習への利用については、選んだAIサービスの設定とポリシーをご確認ください。",
+          )}
+        </p>
+        <a href={t("/guide/#data-and-permissions", "/ja/guide/#privacy")}>{t("Data and permissions", "送信するデータと権限の詳細")} <ArrowRight size={15} /></a>
+      </div>
+      <h3>{t("Sign in to one of these tools on your Mac", "Macで利用するAIツールにログイン")}</h3>
+      <div class="providers">
+        {[
+          ["Claude Code", "https://code.claude.com/docs/en/setup"],
+          ["Codex", "https://developers.openai.com/codex/cli/"],
+          ["Antigravity", "https://antigravity.google/docs/install/?tab=cli"],
+        ].map(([name, url]) => (
+          <a href={url}>
+            {name}
+            <ArrowRight size={16} />
+          </a>
+        ))}
+      </div>
+      <div class="steps">
+        <div>
+          <h3>{t("Install locally", "ローカルにインストール")}</h3>
+          <p>
+            {t(
+              "You’ll need Raycast for macOS, Git, Node.js 22.22.2+ and npm. Run these commands in Terminal and keep it open.",
+              "macOS版Raycast、Git、Node.js 22.22.2以上、npmが必要です。ターミナルでコマンドを実行し、起動したままにします。",
+            )}
+          </p>
+          <p>
+            {t(
+              "Open Just Select Setup in Raycast to check permissions and languages. Then assign your own shortcuts in Raycast Settings → Extensions → Just Select.",
+              "RaycastのJust Select Setupで権限と言語を確認し、Raycast Settings → Extensions → Just Select でショートカットを設定します。",
+            )}
+          </p>
+        </div>
+        <div class="terminal">
+          <div>
+            Terminal
+            <button id="copy">
+              <Copy size={15} />
+              {t("Copy", "コピー")}
+            </button>
+          </div>
+          <pre>{install}</pre>
+        </div>
+      </div>
+    </section>
+    <section class="wrap block" id="faq">
+      <h2>{t("Frequently asked questions", "よくある質問")}</h2>
+      {faq.map(([q, a]) => (
+        <details>
+          <summary>
+            {q}
+            <Plus size={20} />
+          </summary>
+          <p>{a}</p>
+        </details>
+      ))}
+      <a class="more" href={t("/guide/", "/ja/guide/")}>
+        {t("Read the user guide", "ユーザーガイドを読む")} <ArrowRight size={17} />
+      </a>
+    </section>
+  </main>
+  <dialog aria-label={t("Raycast screenshot", "Raycastの画面")}>
+    <button class="close" aria-label={t("Close", "閉じる")}>
+      <X />
+    </button>
+    <figure>
+      <img alt="" />
+      <figcaption></figcaption>
+    </figure>
+  </dialog>
+</Layout>
+<script>
+  const modal = document.querySelector("dialog")!;
+  const video = document.querySelector<HTMLVideoElement>("#demo")!;
+  // Let viewers hear the full track when they first turn on sound during autoplay.
+  video.addEventListener("volumechange", function enableSound() {
+    if (video.muted || video.volume === 0) return;
+    video.removeEventListener("volumechange", enableSound);
+    if (!video.paused) video.currentTime = 0;
+  });
+  const deck = document.querySelector<HTMLElement>(".deck")!;
+  const showVideo = deck.querySelector<HTMLButtonElement>(".show-video")!;
+  const preview = deck.querySelector<HTMLElement>("#preview")!;
+  const showExamples = preview.querySelector<HTMLButtonElement>(".show-examples")!;
+  const modes = preview.querySelector<HTMLElement>(".modes")!;
+  const tabs = preview.querySelectorAll<HTMLButtonElement>("[data-mode]");
+  const samples = preview.querySelectorAll<HTMLElement>(".sample");
+  let resumeOnReturn = false;
+  function setPreview(active: boolean) {
+    if (active === video.inert) return;
+    deck.classList.toggle("show-preview", active);
+    showVideo.hidden = !active;
+    showExamples.hidden = active;
+    modes.inert = !active;
+    video.inert = active;
+    samples.forEach((sample) => (sample.inert = !active));
+    if (active) {
+      resumeOnReturn = !video.paused && !video.ended;
+      video.pause();
+      preview.querySelector<HTMLButtonElement>('[aria-pressed="true"]')!.focus({ preventScroll: true });
+    } else {
+      video.focus({ preventScroll: true });
+      if (resumeOnReturn) video.play().catch(() => { /* Native controls remain available. */ });
+    }
+  }
+  samples.forEach((sample) => (sample.inert = true));
+  showVideo.onclick = () => setPreview(false);
+  showExamples.onclick = () => setPreview(true);
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let started = false;
+    video.addEventListener("play", () => { started = true; }, { once: true });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) video.pause();
+      else if (!video.inert && !started && entry.intersectionRatio >= 0.5) {
+        started = true;
+        video.play().catch(() => { /* Native controls remain available. */ });
+      }
+    }, { threshold: [0, 0.5] });
+    observer.observe(video);
+  }
+  const figure = modal.querySelector("figure")!;
+  tabs.forEach(
+    (btn, i) =>
+      (btn.onclick = () => {
+        setPreview(true);
+        tabs.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        samples.forEach((s, j) => s.setAttribute("aria-hidden", String(i !== j)));
+      }),
+  );
+  document.querySelectorAll<HTMLButtonElement>("[data-preview]").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        const img = figure.querySelector("img")!;
+        img.src = btn.dataset.preview!;
+        img.alt = "Raycast · " + btn.dataset.title;
+        figure.querySelector("figcaption")!.textContent = btn.dataset.tip!;
+        modal.showModal();
+      }),
+  );
+  modal.querySelector(".close")!.addEventListener("click", () => modal.close());
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.close();
+  };
+  const copy = document.querySelector<HTMLButtonElement>("#copy")!;
+  copy.onclick = async () => {
+    const label = copy.innerHTML;
+    const pre = document.querySelector("pre")!;
+    try {
+      await navigator.clipboard.writeText(pre.textContent!);
+      copy.textContent = document.documentElement.lang === "ja" ? "コピー済み" : "Copied";
+    } catch {
+      window.getSelection()?.selectAllChildren(pre);
+      copy.textContent = "⌘C";
+    }
+    copy.disabled = true;
+    setTimeout(() => {
+      copy.innerHTML = label;
+      copy.disabled = false;
+    }, 1800);
+  };
+</script>

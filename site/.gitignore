@@ -1,0 +1,8 @@
+.astro/
+public/*
+!public/demo.mp4
+!public/translate.png
+!public/proofread.png
+!public/rephrase.png
+!public/explain.png
+!public/social.jpg

@@ -1,0 +1,21 @@
+---
+import Layout from "../Layout.astro";
+import { Content, getHeadings } from "../../../docs/guide.md";
+---
+
+<Layout guide>
+  <main class="wrap guide">
+    <aside>
+      {getHeadings()
+        .filter((h) => h.depth > 1)
+        .map((h) => (
+          <a class:list={{ indent: h.depth > 2 }} href={"#" + h.slug}>
+            {h.text}
+          </a>
+        ))}
+    </aside>
+    <article>
+      <Content />
+    </article>
+  </main>
+</Layout>
