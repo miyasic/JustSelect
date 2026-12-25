@@ -35,6 +35,8 @@ npm run dev
 Keep the development server running while you try the extension. Open **Just Select Setup** in Raycast
 to check sign-in, permissions and languages. The sign-in check makes a short request that counts toward your plan.
 
+If `npm ci` warns that it skipped install scripts for `esbuild` or `fsevents`, run `npm test` and `npm run build` to check your installation.
+
 ## Try it
 
 1. In Notes, select a sentence and run **Translate Selection** in Raycast.
