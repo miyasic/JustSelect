@@ -10,8 +10,8 @@
    Run these commands in Terminal to load the extension locally.
 
    ```sh
-   git clone https://github.com/miyasic/JustSelect.git
-   cd JustSelect
+   git clone https://github.com/miyasic/just-select.git
+   cd just-select
    npm ci
    npm run dev
    ```

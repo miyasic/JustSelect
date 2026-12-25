@@ -26,8 +26,8 @@ Install [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://de
 then run `claude`, `codex` or `agy login` in Terminal to sign in.
 
 ```sh
-git clone https://github.com/miyasic/JustSelect.git
-cd JustSelect
+git clone https://github.com/miyasic/just-select.git
+cd just-select
 npm ci
 npm run dev
 ```
