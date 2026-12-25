@@ -29,9 +29,15 @@ export const privacy = {
 };
 
 export const toolNames = { claude: "Claude Code", codex: "Codex" };
-export const slackHelp =
-  "Connect Slack in the connector settings at claude.ai. Run " +
-  "‘claude mcp list’ in Terminal and check that Slack says Connected. Make sure you can open the link in Slack.";
+export function slackHelp(tool?: Tool) {
+  if (tool === "codex")
+    return "Connect Slack in Codex or configure the Slack MCP server named slack and run ‘codex mcp login slack’. Check that you can open the message in Slack.";
+  if (!tool) return "Connect Slack in the selected AI tool, then run Just Select Setup.";
+  return (
+    "Connect Slack in the connector settings at claude.ai. Run " +
+    "‘claude mcp list’ in Terminal and check that Slack says Connected. Make sure you can open the link in Slack."
+  );
+}
 
 export function classifyError(error: unknown) {
   return identify(error);
@@ -70,7 +76,7 @@ function describe(error: AppError) {
       "Nothing selected",
       "Keep text selected while pressing your hotkey, or copy the text and run Translate Clipboard.",
     ],
-    slack: ["Slack threads require Claude Code", slackHelp],
+    slack: ["Could not read Slack with " + name, slackHelp(error.tool)],
     timeout: ["Request timed out", "The AI tool did not respond in time. Check your connection and try again."],
     outdated: [
       "Update your AI tool",

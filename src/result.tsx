@@ -14,6 +14,7 @@ import { answerMarkdown, shorten, threadMarkdown } from "./answer-view";
 import { AppError, ErrorView, toolNames } from "./errors";
 import FollowUp from "./follow-up";
 import { languageCodes, LANGUAGES } from "./languages";
+import { parseSlackLink } from "./mac/slack";
 import { SpeechActions } from "./mac/speech";
 import { exampleFor } from "./storage";
 import { MODES, TONES, type Mode, type ResultContext, type SelectionFailure, type Tone } from "./types";
@@ -29,10 +30,12 @@ function Result({ input }: { input?: ResultContext }) {
     addSuggestion,
   } = useResult(input);
   const { source, entry, raw, instructions, model, waiting, target, status, reading, error } = result;
-  const notice = input?.fallback || source?.fallback ? "> Nothing selected, so the clipboard was used" : undefined;
+  const thread = mode === "translate" && !!source?.slackUrl;
+  const slackInput = thread || (!source && mode === "translate" && input?.fallback && parseSlackLink(input.text));
+  const notice =
+    !slackInput && (input?.fallback || source?.fallback) ? "> Nothing selected, so the clipboard was used" : undefined;
   if (error) return <ErrorView error={error} retry={() => change()} notice={notice} />;
 
-  const thread = mode === "translate" && !!source?.slackUrl;
   const text = source?.text ?? "";
   const answer = parseAnswer(thread ? "" : raw);
   const displayed = result.visible === undefined ? answer : parseAnswer(result.visible);

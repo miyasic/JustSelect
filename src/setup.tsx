@@ -35,6 +35,7 @@ type Check = {
   status: "ready" | "required" | "optional" | "guide" | "waiting";
   result: string;
   steps: string;
+  slackTool?: Tool;
   install?: Tool[];
   signIn?: string;
   permission?: keyof typeof privacy;
@@ -90,7 +91,7 @@ async function tools(signal: AbortSignal) {
     ].join("\n\n"),
     install: chosen ? undefined : missing,
   };
-  return { chosen, claude, tool };
+  return { chosen, tool };
 }
 
 async function signIn(bin: Executable, signal: AbortSignal): Promise<Check> {
@@ -128,13 +129,20 @@ async function signIn(bin: Executable, signal: AbortSignal): Promise<Check> {
 }
 
 async function slack(bin: Executable | undefined, signal: AbortSignal): Promise<Check> {
-  const connected = bin && (await slackConnected(bin, signal));
+  if (!bin) return { status: "optional", result: "Optional · Select an AI tool", steps: slackHelp() };
+  const name = toolNames[bin.tool];
+  const connected = await slackConnected(bin, signal).catch(() => {
+    signal.throwIfAborted();
+    return false;
+  });
   return {
+    slackTool: bin.tool,
     status: connected ? "ready" : "optional",
-    result: connected ? "Connected" : bin ? "Optional · Connect Slack" : "Optional · Claude Code required",
+    result: connected ? name + " · Reader available" : "Optional · Connect Slack in " + name,
     steps: connected
-      ? "Claude Code found a connected Slack connector. Copy a Slack message link, then run Translate Clipboard."
-      : "Reading a Slack thread requires Claude Code, even when Codex translates it. " + slackHelp,
+      ? name +
+        " can use the Slack reader. Copy a Slack message link, then run Translate Clipboard to check message access."
+      : slackHelp(bin.tool),
   };
 }
 
@@ -185,12 +193,12 @@ function runChecks(signal: AbortSignal, update: (id: Id, result: Check) => void)
     done(id, {
       status: id === "slack" ? "optional" : "required",
       result: "Could not check " + checks[id],
-      steps: (id === "slack" ? slackHelp + "\n\n" : "") + escapeMarkdown(classifyError(error).message),
+      steps: (id === "slack" ? slackHelp() + "\n\n" : "") + escapeMarkdown(classifyError(error).message),
     });
   }
 
   tools(signal).then(
-    ({ chosen, claude, tool }) => {
+    ({ chosen, tool }) => {
       if (signal.aborted) return;
       done("tool", tool);
       if (chosen) {
@@ -204,7 +212,7 @@ function runChecks(signal: AbortSignal, update: (id: Id, result: Check) => void)
       } else {
         done("auth", { ...tool, result: "Install or select an AI tool first" });
       }
-      slack(claude, signal).then(
+      slack(chosen, signal).then(
         (result) => done("slack", result),
         (e) => failed("slack", e),
       );
@@ -261,7 +269,15 @@ function Fix({ id, check }: { id: Id; check: Check }) {
   if (check.permission) {
     return <Action.Open title="Open System Settings" icon={Icon.Gear} target={privacy[check.permission]} />;
   }
-  if (id === "slack") {
+  if (id === "slack" && check.slackTool === "codex") {
+    return (
+      <Action.OpenInBrowser
+        title="Open Slack MCP Setup Guide"
+        url="https://docs.slack.dev/ai/slack-mcp-server/connect-to-harnesses/#codex"
+      />
+    );
+  }
+  if (id === "slack" && check.slackTool === "claude") {
     return <Action.OpenInBrowser title="Open Slack Connector Settings" url="https://claude.ai/settings/connectors" />;
   }
   if (check.signIn) {

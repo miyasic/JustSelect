@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { getSettings } from "../preferences";
 import type { Tool } from "../types";
+import { codexSlack } from "./codex-slack";
 import { AppError } from "./failures";
 import { executable, resolveFallback } from "./paths";
 
@@ -136,6 +137,7 @@ export async function version(bin: Executable, signal?: AbortSignal) {
 }
 
 export async function slackConnected(bin: Executable, signal: AbortSignal) {
+  if (bin.tool === "codex") return codexSlack(bin.path, processOptions(bin), signal);
   const { stdout, stderr } = await execute(bin.path, ["mcp", "list"], {
     ...processOptions(bin),
     timeout: 30000,

@@ -75,13 +75,18 @@ a mistake type. **⌃⇧X** clears that collection after confirmation, including
 
 ### Slack threads
 
-1. Install and sign in to Claude Code. Connect Slack in [Claude connector settings](https://claude.ai/settings/connectors).
-   Check that `claude mcp list` shows Slack as Connected and that you can open the message.
+1. Connect Slack in the AI tool selected in Extension Settings. Run **Just Select Setup** to check the reader.
+   - **Codex** — Connect the Slack app in Codex. If the CLI cannot see the reader, follow
+     [Slack’s Codex setup](https://docs.slack.dev/ai/slack-mcp-server/connect-to-harnesses/#codex)
+     to configure a server named `slack` and run `codex mcp login slack`.
+   - **Claude Code** — Connect Slack in [Claude connector settings](https://claude.ai/settings/connectors).
+     Check that `claude mcp list` shows Slack as Connected.
 2. In Slack, choose **Copy link** on the parent or a reply. Leave the message unselected.
 3. Run **Translate Selection** with clipboard fallback enabled, or **Translate Clipboard**.
    Paste the link by itself. Surrounding text makes it an ordinary translation.
 
-Claude Code reads the thread through the Slack connector, including when Codex translates it.
+The same tool reads and translates the thread. Automatic picks Claude Code first if installed, then Codex.
+A failed read never switches providers. You must have access to the linked thread.
 The translation starts in your language and keeps messages in chronological order. Use **⌘L** to change languages,
 **Open in Slack** to return to the thread or **⌘M** to work on the retrieved text in another mode.
 
@@ -150,7 +155,8 @@ The result view shows “Thinking…” until a message arrives. Some versions m
   Disabling a collection stops future recording. Use its delete actions to erase existing entries.
 - Your CLI sends the text you process and relevant instructions to its provider. Each new request includes up to
   20,000 source characters. Follow-ups also send the initial result and the latest ten question-and-answer pairs.
-  With Slack and Codex, thread content passes through Claude for retrieval and Codex for translation.
+  Slack reads use the selected CLI’s configured connections. Codex uses an ephemeral app-server thread
+  and calls only `slack_read_thread` before translating the result with tools disabled.
   Just Select operates no server. Use only text you are allowed to share with those providers.
 - **Accessibility** and **Automation → System Events** allow Raycast to read selections. Where necessary the extension
   waits for modifier keys to be released, sends ⌘C and restores the previous pasteboard. If a selection cannot be read,
@@ -175,7 +181,7 @@ Review the diagnostic before sharing it.
 | Allow System Events for Raycast | Under Automation, enable System Events for Raycast and retry. |
 | Nothing selected | Keep text selected or copy it and run Translate Clipboard. Password fields can block access. |
 | Nothing selected, so the clipboard was used | Check the displayed source. Disable clipboard fallback if unwanted. |
-| Slack threads require Claude Code | Check Claude Code, Slack connector status and message access as described above. |
+| Could not read Slack | Check the selected tool’s Slack connection and message access as described above. |
 | Request timed out | Check connectivity and press ⌘R. A notice appears after 20 seconds, timeout after 90 without text. |
 | Update your AI tool | An unknown option usually means the CLI needs an update. Update it and reopen Setup. |
 | Request failed | Read the original diagnostic, then use Try Again or Open Setup. |

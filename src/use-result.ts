@@ -2,6 +2,7 @@ import { Clipboard, showToast, Toast } from "@raycast/api";
 import { randomUUID } from "node:crypto";
 import { useEffect, useRef, useState } from "react";
 import { readSlackThread, runAI, tierFor } from "./ai";
+import { selectedTool, type Executable } from "./ai/discovery";
 import { isSingleWord, parseAnswer, parseFix } from "./answer";
 import type { WordStatus } from "./answer-view";
 import { AppError } from "./errors";
@@ -18,6 +19,7 @@ interface Source extends ResultContext {
   pair: Pair;
   language: Language;
   slackUrl?: string;
+  slackBin?: Executable;
 }
 interface Options {
   mode: Mode;
@@ -51,8 +53,9 @@ async function loadSource(input: ResultContext | undefined, signal: AbortSignal,
     context.mode === "translate" && context.source !== "Screenshot" ? parseSlackLink(context.text) : undefined;
   signal.throwIfAborted();
   if (link) reading();
-  const text = link ? await readSlackThread(link.channel, link.ts, signal) : context.text;
-  return { ...context, pair, text, language: detectLanguage(text, pair), slackUrl: link?.url };
+  const slackBin = link ? await selectedTool(signal) : undefined;
+  const text = link && slackBin ? await readSlackThread(link, signal, slackBin) : context.text;
+  return { ...context, pair, text, language: detectLanguage(text, pair), slackBin, slackUrl: link?.url };
 }
 
 function outputLanguage(source: Source, options: Options) {
@@ -162,25 +165,28 @@ export function useResult(input?: ResultContext) {
         vocabSuggestions: settings.vocabSuggestions,
       });
       let selected: Model | undefined;
-      const raw = await runAI({
-        ...request,
-        signal,
-        tier: tierFor(mode),
-        sourceLength: Array.from(text).length,
-        onModel: (tool, tier, model) => {
-          selected = { tool, tier, model };
-          update({ model: selected });
+      const raw = await runAI(
+        {
+          ...request,
+          signal,
+          tier: tierFor(mode),
+          sourceLength: Array.from(text).length,
+          onModel: (tool, tier, model) => {
+            selected = { tool, tier, model };
+            update({ model: selected });
+          },
+          onText: (partial) => {
+            clearTimeout(timer);
+            if (mode === "translate" && !thread) {
+              reveal(partial);
+              update({ waiting: false });
+            } else {
+              update({ raw: partial, waiting: false });
+            }
+          },
         },
-        onText: (partial) => {
-          clearTimeout(timer);
-          if (mode === "translate" && !thread) {
-            reveal(partial);
-            update({ waiting: false });
-          } else {
-            update({ raw: partial, waiting: false });
-          }
-        },
-      });
+        source.slackBin,
+      );
       clearTimeout(timer);
       signal.throwIfAborted();
       if (!selected) throw new Error("Could not identify the AI model.");

@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { getSettings } from "../preferences";
 import type { Mode, Tier, Tool } from "../types";
-import { findTool, processOptions, selectedTool, type Executable } from "./discovery";
+import { codexSlack, type SlackLink } from "./codex-slack";
+import { processOptions, selectedTool, type Executable } from "./discovery";
 import { AppError, classifyError, reportMessage } from "./failures";
 import { effectiveTier, MODELS, resolveTier } from "./models";
 import { claudeArguments, codexArguments, OutputStream } from "./protocol";
@@ -117,17 +118,17 @@ async function invoke(bin: Executable, options: RunOptions, deadline: number, sl
   }
 }
 
-export async function runAI(options: RunOptions): Promise<string> {
+export async function runAI(options: RunOptions, selected?: Executable): Promise<string> {
   const deadline = Date.now() + 90000;
-  const bin = await selectedTool(options.signal);
+  const bin = selected ?? (await selectedTool(options.signal));
   const tier = effectiveTier(bin.tool, options.tier, options.sourceLength ?? 0, getSettings().longTextBalanced);
   return invoke(bin, { ...options, tier }, deadline);
 }
 
-export async function readSlackThread(channel: string, ts: string, signal: AbortSignal): Promise<string> {
+export async function readSlackThread(link: SlackLink, signal: AbortSignal, bin: Executable): Promise<string> {
   const deadline = Date.now() + 90000;
-  const bin = await findTool("claude", signal);
-  if (!bin) throw new AppError("slack", "This feature requires Claude Code.", "claude");
+  if (bin.tool === "codex") return codexSlack(bin.path, processOptions(bin), signal, link);
+  const { channel, ts } = link;
   return invoke(
     bin,
     {
