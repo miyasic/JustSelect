@@ -1,7 +1,18 @@
 import type { Tool } from "../types";
 
 export type ErrorKind =
-  "missing" | "login" | "limit" | "accessibility" | "automation" | "empty" | "slack" | "timeout" | "outdated" | "other";
+  | "missing"
+  | "login"
+  | "limit"
+  | "accessibility"
+  | "automation"
+  | "empty"
+  | "slack"
+  | "slackAuth"
+  | "slackPending"
+  | "timeout"
+  | "outdated"
+  | "other";
 
 export class AppError extends Error {
   constructor(

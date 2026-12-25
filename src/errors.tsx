@@ -78,6 +78,11 @@ function describe(error: AppError) {
       "Nothing selected",
       "Keep text selected while pressing your hotkey, or copy the text and run Translate Clipboard.",
     ],
+    slackAuth: [
+      "Sign in to Slack again",
+      "Sign in again to the Slack connector in Claude’s connector settings, then retry.",
+    ],
+    slackPending: ["Slack took too long to connect", "Wait a moment, then try again."],
     slack: ["Could not read Slack with " + name, slackHelp(error.tool)],
     timeout: ["Request timed out", "The AI tool did not respond in time. Check your connection and try again."],
     outdated: [
@@ -137,7 +142,9 @@ export function ErrorActions({ error, retry }: ErrorProps) {
     primary = <Action title="Copy Sign-In Command" icon={Icon.Clipboard} onAction={() => copyLoginCommand(tool)} />;
   } else if (kind === "limit") {
     primary = <Action title="Open Extension Settings" icon={Icon.Gear} onAction={openExtensionPreferences} />;
-  } else if (kind === "other" || kind === "timeout") {
+  } else if (kind === "slackAuth") {
+    primary = <Action.OpenInBrowser title="Open Claude Connectors" url="https://claude.ai/settings/connectors" />;
+  } else if (kind === "other" || kind === "timeout" || kind === "slackPending") {
     primary = retryAction;
   } else if (kind === "empty") {
     return (

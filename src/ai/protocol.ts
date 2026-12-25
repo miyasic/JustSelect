@@ -1,3 +1,4 @@
+import { AppError } from "./failures";
 import type { Tier, Tool } from "../types";
 import { AgyStream, type AgyEvent } from "./antigravity";
 import { MODELS } from "./models";
@@ -103,6 +104,8 @@ export function codexArguments(system: string, tier: Tier, useDefault: boolean) 
 interface EventLine {
   type: string;
   subtype?: string;
+  tools?: string[];
+  mcp_servers?: { name: string; status: string }[];
   is_error?: boolean;
   result?: string;
   errors?: string[];
@@ -173,6 +176,14 @@ export class OutputStream {
   }
 
   private claude(data: EventLine) {
+    if (this.slack && data.type === "system" && data.subtype === "init") {
+      if (!Array.isArray(data.tools) || !data.tools.includes(readThread)) {
+        const status = data.mcp_servers?.find((server) => server.name === "claude.ai Slack")?.status;
+        // Throw during write so stream() terminates this process before any model reply.
+        throw new AppError(status === "needs-auth" ? "slackAuth" : "slackPending", "", "claude");
+      }
+      return;
+    }
     if (data.type === "stream_event" && data.event?.type === "content_block_delta") {
       const delta = data.event.delta;
       if (delta?.type === "text_delta" && delta.text) this.update(this.text + delta.text);
