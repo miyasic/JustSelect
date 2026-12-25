@@ -14,3 +14,10 @@ coverage/
 .codex/
 .claude/
 /SPEC.md
+
+# Local demo media
+/docs/demo.mp4
+/docs/screenshots/explain.png
+/docs/screenshots/proofread.png
+/docs/screenshots/rephrase.png
+/docs/screenshots/translate.png
