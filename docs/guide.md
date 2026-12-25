@@ -81,9 +81,8 @@ a mistake type. **⌃⇧X** clears that collection after confirmation, including
      to configure a server named `slack` and run `codex mcp login slack`.
    - **Claude Code** — Connect Slack in [Claude connector settings](https://claude.ai/settings/connectors).
      Check that `claude mcp list` shows Slack as Connected.
-   - **Antigravity** — Configure a Slack MCP server named `slack` with the `slack_read_thread` tool.
-     Check `agy mcp list`. Setup can detect the configuration but cannot confirm thread access.
-     A Slack connection in Codex or Claude Code is separate.
+   - **Antigravity** — Follow [Connect Slack to Antigravity](#connect-slack-to-antigravity).
+     Antigravity needs its own connection even if Slack already works in Codex or Claude Code.
 2. In Slack, choose **Copy link** on the parent or a reply. Leave the message unselected.
 3. Run **Translate Selection** with clipboard fallback enabled, or **Translate Clipboard**.
    Paste the link by itself. Surrounding text makes it an ordinary translation.
@@ -92,6 +91,51 @@ The same tool reads and translates the thread. Automatic picks Claude Code first
 A failed read never switches providers. You must have access to the linked thread.
 The translation starts in your language and keeps messages in chronological order. Use **⌘L** to change languages,
 **Open in Slack** to return to the thread or **⌘M** to work on the retrieved text in another mode.
+
+#### Connect Slack to Antigravity
+
+These steps were tested with Antigravity CLI 1.6.1 on a free Slack workspace. They use a Slack
+User OAuth Token for public channels and work around an [OAuth sign-in issue](https://github.com/google-antigravity/antigravity-cli/issues/25)
+where `/mcp` shows `Unauthorized` with no **Authenticate** action.
+
+1. Open [Your Apps](https://api.slack.com/apps), choose **Create New App → From scratch**,
+   name the app (for example, *Just Select*), and select the workspace you want to translate from.
+2. Under **Agents**, enable **Slack Model Context Protocol (MCP) Server**.
+3. Under **OAuth & Permissions → User Token Scopes**, add only `channels:history`.
+   Choose **Install to Workspace** (or reinstall after changing scopes) and approve access.
+   This allows the app to read public channel history. Private channels and DMs are outside this setup.
+4. Open [Antigravity’s MCP configuration](https://antigravity.google/docs/mcp/?tab=cli)
+   at `~/.gemini/config/mcp_config.json`. Merge the `slack` entry below into the existing
+   `mcpServers` object, preserving other servers. If you previously tried OAuth, replace the
+   entire `slack` entry. Keep the server name exactly `slack`.
+
+   ```json
+   {
+     "mcpServers": {
+       "slack": {
+         "serverUrl": "https://mcp.slack.com/mcp",
+         "headers": {
+           "Authorization": "Bearer YOUR_SLACK_USER_OAUTH_TOKEN"
+         },
+         "enabledTools": ["slack_read_thread"]
+       }
+     }
+   }
+   ```
+
+5. Save the file with the placeholder first. Run `chmod 600 ~/.gemini/config/mcp_config.json`
+   to restrict access to your account. In **OAuth & Permissions**, copy the **User OAuth Token**
+   (starts with `xoxp-`) and replace only `YOUR_SLACK_USER_OAUTH_TOKEN` in the file.
+   Keep the space after `Bearer`. Save the file. The token is stored in plain text.
+   Never commit it or share it in screenshots, chat, or bug reports.
+6. Restart Antigravity CLI and check that `agy mcp list` shows `slack` as enabled.
+   In **Raycast Settings → Extensions → Just Select**, set **AI Tool** to **Antigravity (Gemini)**.
+   Copy a public channel thread link from that workspace and run **Translate Clipboard**.
+   Confirm the result shows **Slack thread** as the source and **Antigravity** as the model.
+
+**Just Select Setup** checks for a configured server. Only a thread translation verifies access.
+If you get `Unauthorized`, check the token type, workspace, and `Bearer` prefix.
+If the token is exposed, revoke it in Slack and replace it locally.
 
 ## Preferences
 
