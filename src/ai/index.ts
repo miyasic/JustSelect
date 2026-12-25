@@ -1,5 +1,5 @@
 import { agyArguments, agyInput, agyModel } from "./antigravity";
-import { retryClaudeSlack } from "./claude-slack";
+import { retryClaudeSlack, streamEnvironment } from "./claude-slack";
 import { spawn } from "node:child_process";
 import { getSettings } from "../preferences";
 import type { Mode, Tier, Tool } from "../types";
@@ -27,7 +27,8 @@ function stream(bin: Executable, args: string[], options: RunOptions, slack: boo
   const { signal, onText, prompt } = options;
   signal.throwIfAborted();
   return new Promise<string>((resolve, reject) => {
-    const child = spawn(bin.path, args, processOptions(bin));
+    const { cwd, env } = processOptions(bin);
+    const child = spawn(bin.path, args, { cwd, env: streamEnvironment(env, bin.tool, slack) });
     let stderr = "";
     let stopped = false;
     const timer = setTimeout(

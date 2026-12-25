@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { retryClaudeSlack } from "../src/ai/claude-slack";
+import { retryClaudeSlack, streamEnvironment } from "../src/ai/claude-slack";
 import { OutputStream } from "../src/ai/protocol";
 
 const reader = "mcp__claude_ai_Slack__slack_read_thread";
@@ -23,6 +23,18 @@ const pending = async () => {
   return "unexpected";
 };
 const deadline = () => Date.now() + 90000;
+test("only Claude Slack reads force blocking MCP connections, without changing the parent environment", () => {
+  const env = { PATH: "/bin" };
+  assert.deepEqual(streamEnvironment(env, "claude", true), { PATH: "/bin", MCP_CONNECTION_NONBLOCKING: "0" });
+  assert.deepEqual(env, { PATH: "/bin" });
+  assert.equal(streamEnvironment(env, "claude", false).MCP_CONNECTION_NONBLOCKING, undefined);
+  for (const tool of ["codex", "agy"] as const) {
+    assert.equal(streamEnvironment(env, tool, true).MCP_CONNECTION_NONBLOCKING, undefined);
+  }
+  const inherited = { MCP_CONNECTION_NONBLOCKING: "1" };
+  assert.equal(streamEnvironment(inherited, "claude", true).MCP_CONNECTION_NONBLOCKING, "0");
+  assert.equal(streamEnvironment(inherited, "claude", false).MCP_CONNECTION_NONBLOCKING, "1");
+});
 test("Claude Slack inspects split init lines immediately, ignoring other servers and ordinary requests", async () => {
   const stream = new OutputStream("claude", () => undefined, true);
   stream.write(init("connected", [reader]));
@@ -51,8 +63,8 @@ test("Claude Slack never retries needs-auth or a failed tool call", async () => 
     assert.equal(calls, 1);
   }
 });
-test("Claude Slack retries only three times and returns as soon as ready", async () => {
-  for (const ready of [2, 4, 5]) {
+test("Claude Slack retries pending only once after two seconds", async () => {
+  for (const ready of [1, 2, 3]) {
     let calls = 0;
     const waits: number[] = [];
     const result = retryClaudeSlack(
@@ -63,10 +75,10 @@ test("Claude Slack retries only three times and returns as soon as ready", async
         waits.push(ms);
       },
     );
-    if (ready === 5) await assert.rejects(result, { kind: "slackPending" });
+    if (ready === 3) await assert.rejects(result, { kind: "slackPending" });
     else assert.equal(await result, "ok");
-    assert.equal(calls, Math.min(ready, 4));
-    assert.deepEqual(waits, [1500, 3000, 5000].slice(0, ready - 1));
+    assert.equal(calls, Math.min(ready, 2));
+    assert.deepEqual(waits, ready === 1 ? [] : [2000]);
   }
 });
 test("Claude Slack cancels during backoff and never starts a read past the deadline", async () => {
